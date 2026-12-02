@@ -29,12 +29,12 @@ import com.bumptech.glide.request.RequestOptions
 import com.bumptech.glide.request.target.Target
 import org.fossify.commons.adapters.MyRecyclerViewListAdapter
 import org.fossify.commons.dialogs.ConfirmationDialog
+import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.copyToClipboard
-import org.fossify.commons.extensions.formatDateOrTime
 import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getTextSize
@@ -46,6 +46,7 @@ import org.fossify.commons.helpers.FontHelper
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
+import org.fossify.messages.helpers.LocalizedDate
 import org.fossify.messages.R
 import org.fossify.messages.activities.NewConversationActivity
 import org.fossify.messages.activities.SimpleActivity
@@ -60,6 +61,7 @@ import org.fossify.messages.databinding.ItemThreadDateTimeBinding
 import org.fossify.messages.databinding.ItemThreadErrorBinding
 import org.fossify.messages.databinding.ItemThreadSendingBinding
 import org.fossify.messages.databinding.ItemThreadSuccessBinding
+import org.fossify.messages.helpers.AdGarbage
 import org.fossify.messages.dialogs.DeleteConfirmationDialog
 import org.fossify.messages.dialogs.MessageDetailsDialog
 import org.fossify.messages.dialogs.SelectTextDialog
@@ -135,6 +137,9 @@ class ThreadAdapter(
             findItem(R.id.cab_select_text).isVisible = isOneItemSelected && hasText
             findItem(R.id.cab_properties).isVisible = isOneItemSelected
             findItem(R.id.cab_restore).isVisible = isRecycleBin
+            findItem(R.id.cab_mark_as_ad).isVisible = !isRecycleBin && activity.config.adFilterEnabled &&
+                selectedMessages.isNotEmpty() && selectedMessages.size == getSelectedItems().size &&
+                selectedMessages.all { it.isReceivedMessage() && !it.isMMS && !it.isScheduled }
         }
     }
 
@@ -151,6 +156,7 @@ class ThreadAdapter(
             R.id.cab_select_text -> selectText()
             R.id.cab_delete -> askConfirmDelete()
             R.id.cab_restore -> askConfirmRestore()
+            R.id.cab_mark_as_ad -> askConfirmMarkAsAd()
             R.id.cab_select_all -> selectAll()
             R.id.cab_properties -> showMessageDetails()
         }
@@ -297,6 +303,23 @@ class ThreadAdapter(
                 if (messagesToRemove.isNotEmpty()) {
                     val toRecycleBin = !skipRecycleBin && activity.config.useRecycleBin && !isRecycleBin
                     deleteMessages(messagesToRemove.filterIsInstance<Message>(), toRecycleBin, false)
+                }
+            }
+        }
+    }
+
+    private fun askConfirmMarkAsAd() {
+        val messages = getSelectedItems().filterIsInstance<Message>()
+        if (messages.isEmpty()) return
+        ConfirmationDialog(activity, activity.getString(R.string.mark_messages_as_ad_confirmation)) {
+            ensureBackgroundThread {
+                AdGarbage.markMessagesAsAd(activity, messages)
+                // nothing left to show in this conversation: leave it, like the conversation-level action does
+                val nothingLeft = currentList.filterIsInstance<Message>().all { it in messages }
+                activity.runOnUiThread {
+                    activity.toast(R.string.mark_as_ad_done)
+                    finishActMode()
+                    if (nothingLeft) activity.finish()
                 }
             }
         }
@@ -606,8 +629,9 @@ class ThreadAdapter(
     private fun setupDateTime(view: View, dateTime: ThreadDateTime) {
         ItemThreadDateTimeBinding.bind(view).apply {
             threadDateTime.apply {
-                text = (dateTime.date * 1000L).formatDateOrTime(
+                text = LocalizedDate.dateOrTime(
                     context = context,
+                    millis = dateTime.date * 1000L,
                     hideTimeOnOtherDays = false,
                     showCurrentYear = false
                 )

@@ -5,9 +5,13 @@
 /.idea/
 .DS_Store
 /build
+classifier/build/
 /captures
 keystore.jks
 keystore.properties
 fastlane/fastlane.json
 fastlane/report.xml
 .kotlin/
+
+# The ad-filter files in app/src/main/assets/adfilter/ are the PUBLIC ones (scripts/check_public_assets.py must pass).
+# Private training data and the private model live outside this repository, in ../data/.

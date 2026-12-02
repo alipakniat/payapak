@@ -1,6 +1,9 @@
 <resources>
-    <string name="package_name">org.fossify.messages</string>
-    <string name="app_name">Fossify Messages</string>
+    <string name="package_name">ir.payapak.sms</string>
+    <string name="app_name">PayaPak</string>
+
+    <!-- Switches off the commons library's automatic "rate this app" and "donate" popups; nothing else reads it. -->
+    <bool name="is_paid_app">true</bool>
 
     <string name="mms_file_size_limit_100kb">100KB</string>
     <string name="mms_file_size_limit_200kb">200KB</string>
@@ -8,6 +11,10 @@
     <string name="mms_file_size_limit_600kb">600KB</string>
     <string name="mms_file_size_limit_1mb">1MB</string>
     <string name="mms_file_size_limit_2mb">2MB</string>
+    <!-- language names are written in their own language -->
+    <string name="setup_language_persian">فارسی</string>
+    <string name="setup_language_english">English</string>
+    <string name="setup_language_title">زبان برنامه · App language</string>
     <string name="sms">SMS</string>
     <string name="mms">MMS</string>
     <string name="message_details_sim">SIM</string>

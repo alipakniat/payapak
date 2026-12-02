@@ -51,6 +51,9 @@ import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.R
 import org.fossify.messages.databases.MessagesDatabase
+import org.fossify.messages.helpers.getLatestVisibleMessages
+import org.fossify.messages.helpers.PendingDeletes
+import org.fossify.messages.helpers.refreshConversations
 import org.fossify.messages.helpers.AttachmentUtils.parseAttachmentNames
 import org.fossify.messages.helpers.Config
 import org.fossify.messages.helpers.FILE_SIZE_NONE
@@ -60,11 +63,14 @@ import org.fossify.messages.helpers.MessagingCache
 import org.fossify.messages.helpers.NotificationHelper
 import org.fossify.messages.helpers.ShortcutHelper
 import org.fossify.messages.helpers.generateRandomId
+import org.fossify.messages.interfaces.AdFeedbackDao
+import org.fossify.messages.interfaces.AdVerdictsDao
 import org.fossify.messages.interfaces.AttachmentsDao
 import org.fossify.messages.interfaces.ConversationsDao
 import org.fossify.messages.interfaces.DraftsDao
 import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
+import org.fossify.messages.messaging.DelayedSend
 import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
 import org.fossify.messages.messaging.SmsSender
@@ -96,6 +102,12 @@ val Context.messageAttachmentsDB: MessageAttachmentsDao
 
 val Context.messagesDB: MessagesDao
     get() = getMessagesDB().MessagesDao()
+
+val Context.adVerdictsDB: AdVerdictsDao
+    get() = getMessagesDB().AdVerdictsDao()
+
+val Context.adFeedbackDB: AdFeedbackDao
+    get() = getMessagesDB().AdFeedbackDao()
 
 val Context.draftsDB: DraftsDao
     get() = getMessagesDB().DraftsDao()
@@ -380,6 +392,14 @@ fun Context.getConversations(
     val simpleContactHelper = SimpleContactsHelper(this)
     val blockedNumbers = getBlockedNumbers()
     val unreadMap = getUnreadCountsByThread()
+    val hiddenMessages = try {
+        messagesDB.getHiddenMessageKeys().groupBy { it.threadId }
+    } catch (_: Exception) {
+        emptyMap()
+    }
+    val latestVisible = getLatestVisibleMessages(
+        if (threadId == null) hiddenMessages else hiddenMessages.filterKeys { it == threadId }
+    )
     try {
         queryCursorUnsafe(
             uri,
@@ -389,6 +409,7 @@ fun Context.getConversations(
             sortOrder
         ) { cursor ->
             val id = cursor.getLongValue(Threads._ID)
+            if (id in PendingDeletes.threadIds) return@queryCursorUnsafe
             var snippet = cursor.getStringValue(Threads.SNIPPET) ?: ""
             if (snippet.isEmpty()) {
                 snippet = getThreadSnippet(id)
@@ -397,6 +418,12 @@ fun Context.getConversations(
             var date = cursor.getLongValue(Threads.DATE)
             if (date.toString().length > 10) {
                 date /= 1000
+            }
+
+            // a blocked ad (or recycled message) must neither move the conversation up nor show on its row
+            latestVisible[id]?.let {
+                date = it.dateSeconds
+                snippet = it.snippet
             }
 
             // drafts are stored locally they take priority over the original date
@@ -862,6 +889,58 @@ fun Context.removeAllArchivedConversations(callback: (() -> Unit)? = null) {
     }
 }
 
+/** Step 1 of an instant delete: forget the threads locally (fast) so the UI can drop them at once. */
+fun Context.hideConversationsForDeletion(threadIds: Collection<Long>) {
+    PendingDeletes.threadIds.addAll(threadIds)
+    threadIds.forEach { conversationsDB.deleteThreadId(it) }
+}
+
+/** Step 2: the slow part, removing the threads from the SMS store. Call from a background thread. */
+fun Context.deleteHiddenConversations(threadIds: Collection<Long>) {
+    try {
+        threadIds.forEach {
+            deleteConversation(it)
+            notificationManager.cancel(it.hashCode())
+        }
+    } finally {
+        PendingDeletes.threadIds.removeAll(threadIds.toSet())
+    }
+    refreshConversations()
+}
+
+/**
+ * Deletes many messages with a few provider calls (one per chunk and type) instead of one per message.
+ * Room rows are only removed for chunks the provider accepted.
+ */
+fun Context.deleteMessages(items: Collection<Pair<Long, Boolean>>) {
+    items.chunked(500).forEach { chunk ->
+        var accepted = true
+        chunk.groupBy({ it.second }, { it.first }).forEach { (isMms, ids) ->
+            val uri = if (isMms) Mms.CONTENT_URI else Sms.CONTENT_URI
+            try {
+                contentResolver.delete(uri, "${Sms._ID} IN (${ids.joinToString(",")})", null)
+            } catch (e: Exception) {
+                accepted = false
+                showErrorToast(e)
+            }
+        }
+        if (accepted) {
+            val ids = chunk.map { it.first }
+            messagesDB.deleteMany(ids)
+            adVerdictsDB.deleteMany(ids)
+        }
+    }
+
+    // After a delete by ids Android leaves the old time and text on the conversation, so a deleted ad would move it up
+    // again. This "delete nothing" call makes Android recalculate them.
+    if (items.isNotEmpty()) {
+        try {
+            contentResolver.delete(Threads.CONTENT_URI, "1 = 0", null)
+        } catch (_: Exception) {
+        }
+    }
+}
+
 fun Context.deleteConversation(threadId: Long) {
     var uri = Sms.CONTENT_URI
     val selection = "${Sms.THREAD_ID} = ?"
@@ -900,11 +979,11 @@ fun Context.checkAndDeleteOldRecycleBinMessages(callback: (() -> Unit)? = null) 
         config.lastRecycleBinCheck = System.currentTimeMillis()
         ensureBackgroundThread {
             try {
-                messagesDB.getOldRecycleBinMessages(
-                    timestamp = System.currentTimeMillis() - MONTH_SECONDS * 1000L
-                ).forEach { message ->
-                    deleteMessage(message.id, message.isMMS)
-                }
+                deleteMessages(
+                    messagesDB.getOldRecycleBinMessages(
+                        timestamp = System.currentTimeMillis() - MONTH_SECONDS * 1000L
+                    ).map { it.id to it.isMMS }
+                )
                 callback?.invoke()
             } catch (_: Exception) {
             }
@@ -912,22 +991,32 @@ fun Context.checkAndDeleteOldRecycleBinMessages(callback: (() -> Unit)? = null) 
     }
 }
 
-fun Context.emptyMessagesRecycleBin() {
-    val messages = messagesDB.getAllRecycleBinMessages()
-    for (message in messages) {
-        deleteMessage(message.id, message.isMMS)
+/** Deletes filtered ads older than the user's retention setting (default 30 days). Runs at most once a day. */
+fun Context.checkAndDeleteOldAdMessages(onDone: (() -> Unit)? = null) {
+    if (config.lastAdPurgeCheck >= System.currentTimeMillis() - DAY_SECONDS * 1000L) return
+    config.lastAdPurgeCheck = System.currentTimeMillis()
+    ensureBackgroundThread {
+        try {
+            val cutoff = System.currentTimeMillis() - config.adRetentionDays * DAY_SECONDS * 1000L
+            adVerdictsDB.deleteOrphans()
+            deleteMessages(adVerdictsDB.getExpired(cutoff).map { it.messageId to false })
+            onDone?.invoke()
+        } catch (_: Exception) {
+        }
     }
+}
+
+fun Context.emptyMessagesRecycleBin() {
+    deleteMessages(messagesDB.getAllRecycleBinMessages().map { it.id to it.isMMS })
 }
 
 fun Context.emptyMessagesRecycleBinForConversation(threadId: Long) {
-    val messages = messagesDB.getThreadMessagesFromRecycleBin(threadId)
-    for (message in messages) {
-        deleteMessage(message.id, message.isMMS)
-    }
+    deleteMessages(messagesDB.getThreadMessagesFromRecycleBinUserOnly(threadId).map { it.id to it.isMMS })
 }
 
 fun Context.restoreAllMessagesFromRecycleBinForConversation(threadId: Long) {
-    messagesDB.deleteThreadMessagesFromRecycleBin(threadId)
+    // only the user's own deleted messages: filtered ads stay in the garbage until the user says "not an ad"
+    messagesDB.restoreThreadUserMessagesFromRecycleBin(threadId)
 }
 
 fun Context.moveMessageToRecycleBin(id: Long) {
@@ -941,6 +1030,7 @@ fun Context.moveMessageToRecycleBin(id: Long) {
 fun Context.restoreMessageFromRecycleBin(id: Long) {
     try {
         messagesDB.deleteFromRecycleBin(id)
+        adVerdictsDB.delete(id)
     } catch (e: Exception) {
         showErrorToast(e)
     }
@@ -1240,7 +1330,8 @@ fun Context.getFileSizeFromUri(uri: Uri): Long {
 fun Context.clearAllMessagesIfNeeded(callback: () -> Unit) {
     if (!config.wasDbCleared) {
         ensureBackgroundThread {
-            messagesDB.deleteAll()
+            // keep rows of recycled messages (filtered ads): the bin / garbage queries join against them
+            messagesDB.deleteAllExceptRecycled()
             config.wasDbCleared = true
             Handler(Looper.getMainLooper()).post(callback)
         }
@@ -1329,11 +1420,15 @@ fun Context.clearExpiredScheduledMessages(threadId: Long, messagesToDelete: List
     val messages = messagesToDelete ?: messagesDB.getScheduledThreadMessages(threadId)
     val cutoff = System.currentTimeMillis() - 1.minutes.inWholeMilliseconds
 
+    // a delayed send that is overdue has not been sent yet: it must be kept until it is (see DelayedSend)
+    fun isExpired(message: Message) =
+        message.isScheduled && message.millis() < cutoff && !DelayedSend.isPending(this, message.id)
+
     try {
-        messages.filter { it.isScheduled && it.millis() < cutoff }.forEach { msg ->
+        messages.filter { isExpired(it) }.forEach { msg ->
             messagesDB.delete(msg.id)
         }
-        if (messages.filterNot { it.isScheduled && it.millis() < cutoff }.isEmpty()) {
+        if (messages.filterNot { isExpired(it) }.isEmpty()) {
             // delete empty temporary thread
             val conversation = conversationsDB.getConversationWithThreadId(threadId)
             if (conversation != null && conversation.isScheduled) {
@@ -1354,7 +1449,9 @@ fun Context.rescheduleAllScheduledMessages() {
     }
 
     scheduledMessages.forEach { message ->
-        runCatching { scheduleMessage(message) }
+        runCatching {
+            if (DelayedSend.isPending(this, message.id)) DelayedSend.arm(this, message) else scheduleMessage(message)
+        }
     }
 }
 

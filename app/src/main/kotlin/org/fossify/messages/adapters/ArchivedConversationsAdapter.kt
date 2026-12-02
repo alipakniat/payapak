@@ -5,6 +5,8 @@ import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.extensions.notificationManager
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
+import org.fossify.messages.extensions.hideConversationsForDeletion
+import org.fossify.messages.extensions.deleteHiddenConversations
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.extensions.deleteConversation
@@ -51,12 +53,10 @@ class ArchivedConversationsAdapter(
         }
 
         val conversationsToRemove = currentList.filter { selectedKeys.contains(it.hashCode()) } as ArrayList<Conversation>
-        conversationsToRemove.forEach {
-            activity.deleteConversation(it.threadId)
-            activity.notificationManager.cancel(it.threadId.hashCode())
-        }
-
+        val threadIds = conversationsToRemove.map { it.threadId }
+        activity.hideConversationsForDeletion(threadIds)
         removeConversationsFromList(conversationsToRemove)
+        activity.deleteHiddenConversations(threadIds)
     }
 
     private fun unarchiveConversation() {

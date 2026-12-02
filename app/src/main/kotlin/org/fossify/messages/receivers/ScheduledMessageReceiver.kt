@@ -16,6 +16,7 @@ import org.fossify.messages.helpers.SCHEDULED_MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.refreshConversations
 import org.fossify.messages.helpers.refreshMessages
+import org.fossify.messages.messaging.DelayedSend
 import org.fossify.messages.messaging.sendMessageCompat
 import kotlin.time.Duration.Companion.minutes
 
@@ -47,12 +48,17 @@ class ScheduledMessageReceiver : BroadcastReceiver() {
     private fun handleIntent(context: Context, intent: Intent) {
         val threadId = intent.getLongExtra(THREAD_ID, 0L)
         val messageId = intent.getLongExtra(SCHEDULED_MESSAGE_ID, 0L)
+        if (DelayedSend.isPending(context, messageId)) {
+            DelayedSend.sendNow(context, messageId)
+            return
+        }
+
         val message = try {
             context.messagesDB.getScheduledMessageWithId(threadId, messageId)
         } catch (e: Exception) {
             e.printStackTrace()
             return
-        }
+        } ?: return // already sent or cancelled
 
         val addresses = message.participants.getAddresses()
         val attachments = message.attachment?.attachments ?: emptyList()

@@ -1,6 +1,16 @@
+import com.android.build.api.instrumentation.AsmClassVisitorFactory
+import com.android.build.api.instrumentation.ClassContext
+import com.android.build.api.instrumentation.ClassData
+import com.android.build.api.instrumentation.FramesComputationMode
+import com.android.build.api.instrumentation.InstrumentationParameters
+import com.android.build.api.instrumentation.InstrumentationScope
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.konan.properties.Properties
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.MethodVisitor
+import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
 import java.io.FileInputStream
 
 plugins {
@@ -21,6 +31,76 @@ fun hasSigningVars(): Boolean {
             && providers.environmentVariable("SIGNING_KEY_PASSWORD").orNull != null
             && providers.environmentVariable("SIGNING_STORE_FILE").orNull != null
             && providers.environmentVariable("SIGNING_STORE_PASSWORD").orNull != null
+}
+
+/**
+ * The Fossify commons library treats any app whose package name does not start with "org.fossify." as a fake copy: some
+ * screens show "You are using a fake version of the app", and the main colour picker closes itself after 50 launches.
+ * PayaPak is a renamed GPL fork, so the build replaces that prefix with "" (every name starts with it) in exactly these
+ * methods. After a commons upgrade, scripts/emulator_unfork_test.sh shows whether this still matches.
+ */
+abstract class AllowForkPackageName : AsmClassVisitorFactory<InstrumentationParameters.None> {
+    override fun isInstrumentable(classData: ClassData) = classData.className in CHECKS
+
+    override fun createClassVisitor(classContext: ClassContext, nextClassVisitor: ClassVisitor): ClassVisitor {
+        val checkingMethod = CHECKS.getValue(classContext.currentClassData.className)
+        val asmVersion = instrumentationContext.apiVersion.get()
+        return object : ClassVisitor(asmVersion, nextClassVisitor) {
+            override fun visitMethod(
+                access: Int, name: String?, descriptor: String?, signature: String?, exceptions: Array<out String>?
+            ): MethodVisitor? {
+                val next = super.visitMethod(access, name, descriptor, signature, exceptions)
+                if (name != checkingMethod) return next
+                return object : MethodVisitor(asmVersion, next) {
+                    override fun visitLdcInsn(value: Any?) = super.visitLdcInsn(if (value == "org.fossify.") "" else value)
+                }
+            }
+        }
+    }
+
+    companion object {
+        private val CHECKS = mapOf(
+            "org.fossify.commons.activities.BaseSimpleActivity" to "onCreate",
+            "org.fossify.commons.activities.CustomizationActivity" to "pickPrimaryColor",
+            "org.fossify.commons.compose.extensions.ActivityExtensionsKt" to "fakeVersionCheck",
+        )
+    }
+}
+
+/**
+ * The commons library switches the launcher icon by building class names from the application id. Ours differs from the
+ * code's package name, so the switch cannot work (it only shows an error, e.g. after picking the "Black & white"
+ * theme). PayaPak keeps one icon: the switching method returns at once.
+ */
+abstract class KeepLauncherIcon : AsmClassVisitorFactory<InstrumentationParameters.None> {
+    override fun isInstrumentable(classData: ClassData) =
+        classData.className == "org.fossify.commons.extensions.Context_stylingKt"
+
+    override fun createClassVisitor(classContext: ClassContext, nextClassVisitor: ClassVisitor): ClassVisitor {
+        val asmVersion = instrumentationContext.apiVersion.get()
+        return object : ClassVisitor(asmVersion, nextClassVisitor) {
+            override fun visitMethod(
+                access: Int, name: String?, descriptor: String?, signature: String?, exceptions: Array<out String>?
+            ): MethodVisitor? {
+                val next = super.visitMethod(access, name, descriptor, signature, exceptions)
+                if (name != "toggleAppIconColor" || next == null) return next
+                // write an empty body instead of the original one (returning null drops the original instructions)
+                next.visitCode()
+                next.visitInsn(Opcodes.RETURN)
+                next.visitMaxs(0, Type.getArgumentsAndReturnSizes(descriptor) shr 2)
+                next.visitEnd()
+                return null
+            }
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.instrumentation.transformClassesWith(KeepLauncherIcon::class.java, InstrumentationScope.ALL) {}
+        variant.instrumentation.transformClassesWith(AllowForkPackageName::class.java, InstrumentationScope.ALL) {}
+        variant.instrumentation.setAsmFramesComputationMode(FramesComputationMode.COPY_FRAMES)
+    }
 }
 
 base {
@@ -107,6 +187,8 @@ android {
     androidResources {
         @Suppress("UnstableApiUsage")
         generateLocaleConfig = true
+        // Persian and English only: also drops the translations bundled in the libraries
+        localeFilters += listOf("en", "fa")
     }
 
     tasks.withType<KotlinCompile> {
@@ -115,7 +197,8 @@ android {
         )
     }
 
-    namespace = project.property("APP_ID").toString()
+    // Code packages stay org.fossify.messages (keeps R/BuildConfig imports and upstream merges easy); only the installed app ID changes.
+    namespace = "org.fossify.messages"
 
     lint {
         checkReleaseBuilds = false
@@ -140,6 +223,7 @@ detekt {
 }
 
 dependencies {
+    implementation(project(":classifier"))
     implementation(libs.fossify.commons)
     implementation(libs.eventbus)
     implementation(libs.indicator.fast.scroll)

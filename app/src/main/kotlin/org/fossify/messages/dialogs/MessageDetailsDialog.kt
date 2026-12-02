@@ -8,6 +8,7 @@ import org.fossify.commons.extensions.getAlertDialogBuilder
 import org.fossify.commons.extensions.getTimeFormat
 import org.fossify.commons.extensions.getTimeFormatWithSeconds
 import org.fossify.commons.extensions.setupDialogStuff
+import org.fossify.messages.helpers.LocalizedDate
 import org.fossify.messages.R
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.subscriptionManagerCompat
@@ -72,6 +73,10 @@ class MessageDetailsDialog(val activity: BaseSimpleActivity, val message: Messag
     }
 
     private fun Message.getSentOrReceivedAt(): String {
-        return DateTime(date * 1000L).toString("${activity.config.dateFormat} ${activity.getTimeFormatWithSeconds()}")
+        return if (java.util.Locale.getDefault().language == "fa") {
+            LocalizedDate.fullWithSeconds(activity, date * 1000L)
+        } else {
+            DateTime(date * 1000L).toString("${activity.config.dateFormat} ${activity.getTimeFormatWithSeconds()}")
+        }
     }
 }

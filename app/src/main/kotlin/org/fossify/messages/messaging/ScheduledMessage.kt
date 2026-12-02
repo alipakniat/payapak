@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.AlarmManagerCompat
+import org.fossify.commons.helpers.isSPlus
 import org.fossify.messages.helpers.SCHEDULED_MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.models.Message
@@ -28,7 +29,14 @@ fun Context.scheduleMessage(message: Message) {
     val triggerAtMillis = message.millis()
 
     val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-    AlarmManagerCompat.setExactAndAllowWhileIdle(alarmManager, AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
+    if (isSPlus() && !alarmManager.canScheduleExactAlarms()) {
+        // an exact alarm would throw without the permission: send a little late rather than not at all
+        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
+    } else {
+        AlarmManagerCompat.setExactAndAllowWhileIdle(
+            alarmManager, AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent
+        )
+    }
 }
 
 fun Context.cancelScheduleSendPendingIntent(messageId: Long) {

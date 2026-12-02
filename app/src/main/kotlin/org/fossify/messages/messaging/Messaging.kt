@@ -23,9 +23,9 @@ fun Context.getSendMessageSettings(): Settings {
     val settings = Settings()
     settings.useSystemSending = true
     settings.deliveryReports = config.enableDeliveryReports
-    settings.sendLongAsMms = config.sendLongMessageMMS
+    settings.sendLongAsMms = config.mmsEnabled && config.sendLongMessageMMS
     settings.sendLongAsMmsAfter = 1
-    settings.group = config.sendGroupMessageMMS
+    settings.group = config.mmsEnabled && config.sendGroupMessageMMS
     return settings
 }
 
@@ -49,8 +49,9 @@ fun Context.sendMessageCompat(
     }
 
     val messagingUtils = messagingUtils
-    val isMms = attachments.isNotEmpty() || isLongMmsMessage(text, settings)
-            || addresses.size > 1 && settings.group
+    // with MMS switched off everything goes out as plain SMS (long text = multi-part SMS, group = one SMS per person)
+    val isMms = config.mmsEnabled && (attachments.isNotEmpty() || isLongMmsMessage(text, settings)
+            || addresses.size > 1 && settings.group)
     if (isMms) {
         // we send all MMS attachments separately to reduces the chances of hitting provider MMS limit.
         if (attachments.isNotEmpty()) {

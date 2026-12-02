@@ -12,6 +12,8 @@ import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
+import org.fossify.messages.adfilter.Action
+import org.fossify.messages.extensions.adVerdictsDB
 import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getNameFromAddress
 import org.fossify.messages.extensions.getNotificationBitmap
@@ -19,12 +21,15 @@ import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.insertNewSMS
 import org.fossify.messages.extensions.insertOrUpdateConversation
 import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.moveMessageToRecycleBin
 import org.fossify.messages.extensions.shouldUnarchive
 import org.fossify.messages.extensions.showReceivedMessageNotification
 import org.fossify.messages.extensions.updateConversationArchivedStatus
+import org.fossify.messages.helpers.AdFilterManager
 import org.fossify.messages.helpers.ReceiverUtils.isMessageFilteredOut
 import org.fossify.messages.helpers.refreshConversations
 import org.fossify.messages.helpers.refreshMessages
+import org.fossify.messages.models.AdVerdict
 import org.fossify.messages.models.Message
 
 class SmsReceiver : BroadcastReceiver() {
@@ -86,23 +91,23 @@ class SmsReceiver : BroadcastReceiver() {
         subscriptionId: Int,
         status: Int
     ) {
+        // Decide first: an ad is stored already-read so it never raises an unread badge. Fails open (shown) on any error.
+        val verdict = AdFilterManager.decide(context, address, body, threadId)
+        val isAd = verdict.action == Action.GARBAGE
+
         val photoUri = SimpleContactsHelper(context).getPhotoUriFromPhoneNumber(address)
-        val bitmap = context.getNotificationBitmap(photoUri)
+        val bitmap = if (isAd) null else context.getNotificationBitmap(photoUri)
 
         val newMessageId = context.insertNewSMS(
             address = address,
             subject = subject,
             body = body,
             date = date,
-            read = read,
+            read = if (isAd) 1 else read,
             threadId = threadId,
             type = type,
             subscriptionId = subscriptionId
         )
-
-        context.getConversations(threadId).firstOrNull()?.let { conv ->
-            runCatching { context.insertOrUpdateConversation(conv) }
-        }
 
         val senderName = context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true).use {
             context.getNameFromAddress(address, it)
@@ -125,7 +130,7 @@ class SmsReceiver : BroadcastReceiver() {
             status = status,
             participants = arrayListOf(participant),
             date = (date / 1000).toInt(),
-            read = false,
+            read = isAd,
             threadId = threadId,
             isMMS = false,
             attachment = null,
@@ -136,6 +141,24 @@ class SmsReceiver : BroadcastReceiver() {
         )
 
         context.messagesDB.insertOrUpdate(message)
+
+        if (isAd) {
+            // Garbage = Fossify's recycle bin (hidden from the inbox, restorable) + a row saying why. No notification.
+            context.moveMessageToRecycleBin(newMessageId)
+            context.adVerdictsDB.insert(
+                AdVerdict(newMessageId, verdict.reason.name, verdict.probabilityAd, System.currentTimeMillis())
+            )
+        }
+
+        // after the ad is marked as hidden, so that it does not move the conversation up
+        context.getConversations(threadId).firstOrNull()?.let { conv ->
+            runCatching { context.insertOrUpdateConversation(conv) }
+        }
+
+        if (isAd) {
+            refreshConversations()
+            return
+        }
 
         if (context.shouldUnarchive()) {
             context.updateConversationArchivedStatus(threadId, false)

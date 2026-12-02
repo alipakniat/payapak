@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_launcher_name">Messages</string>
+    <string name="app_launcher_name">PayaPak</string>
     <string name="type_a_message">Type a message…</string>
     <string name="message_not_sent_short">Message not sent</string>
     <string name="message_not_sent_touch_retry">Not sent. Touch to retry.</string>
@@ -187,4 +187,220 @@
         Haven't found some strings? There's more at
         https://github.com/FossifyOrg/Commons/tree/master/commons/src/main/res
     -->
+
+    <!-- Ad filter: blocked ads (garbage) -->
+    <string name="garbage_title">Blocked ads</string>
+    <string name="garbage_menu_title">Blocked ads (%d)</string>
+    <string name="garbage_empty">No ads have been blocked yet</string>
+    <string name="not_an_ad">Not an ad</string>
+    <string name="mark_as_ad">This is an ad</string>
+    <string name="garbage_delete_all">Delete all</string>
+    <string name="garbage_delete_all_confirmation">Permanently delete all blocked ads?</string>
+    <string name="garbage_delete_selected_confirmation">Permanently delete the selected messages?</string>
+    <string name="garbage_selected_count">%d selected</string>
+    <string name="garbage_not_ad_done">Restored. Messages from this sender will not be filtered again.</string>
+    <string name="mark_as_ad_confirmation">Move this conversation to Blocked ads and filter future messages from this sender?</string>
+    <string name="mark_as_ad_done">Moved to Blocked ads</string>
+    <string name="ad_reason_model">Detected by the filter</string>
+    <string name="ad_reason_sender">Known advertising sender</string>
+    <string name="ad_reason_text">Same text as a known ad</string>
+    <string name="ad_reason_user">Marked by you</string>
+    <string name="ad_reason_other">Filtered</string>
+
+    <!-- Ad filter: settings -->
+    <string name="ad_filter_section">Ad filter</string>
+    <string name="ad_filter_enable">Block ads from unknown senders</string>
+    <string name="ad_retention_label">Keep blocked ads for</string>
+    <string name="ad_retention_days">%d days</string>
+    <string name="ad_sensitivity_label">Filter strictness</string>
+    <string name="ad_sensitivity_cautious">Cautious — only near-certain ads</string>
+    <string name="ad_sensitivity_balanced">Balanced (recommended)</string>
+    <string name="ad_sensitivity_aggressive">Aggressive — catches more, may hide a real message</string>
+    <string name="ad_sensitivity_short_cautious">Cautious</string>
+    <string name="ad_sensitivity_short_balanced">Balanced</string>
+    <string name="ad_sensitivity_short_aggressive">Aggressive</string>
+    <string name="ad_blocked_count_label">Blocked ads</string>
+    <string name="ad_blocked_count_value">%d waiting in the blocked list</string>
+    <string name="ad_trusted_senders">Trusted senders</string>
+    <string name="ad_blocked_senders">Blocked senders</string>
+    <string name="ad_senders_count">Senders in list: %d</string>
+    <string name="ad_trusted_senders_empty">No trusted senders yet. A sender is added here when you tap “Not an ad”.</string>
+    <string name="ad_blocked_senders_empty">No blocked senders yet. A sender is added here when you choose “This is an ad”.</string>
+    <string name="ad_sender_remove_confirmation">Remove %s from this list? Its messages will be judged by the filter again.</string>
+    <string name="ad_export_corrections">Export corrections</string>
+    <string name="ad_export_corrections_count">%d corrections saved on this phone</string>
+    <string name="ad_export_corrections_empty">No corrections yet</string>
+    <string name="ad_export_corrections_done">Exported %d corrections</string>
+    <string name="ad_export_corrections_failed">Export failed</string>
+    <string name="ad_export_corrections_summary">Sharing your corrections helps the filter learn. The file contains the text of the messages you marked «This is an ad», and goes only where you choose.</string>
+
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %s</string>
+    <string name="about_description">PayaPak is a free SMS app that keeps advertising out of your inbox. Ads from unknown senders go quietly, without a notification, to “Blocked ads”, where you can read or restore them.</string>
+    <string name="about_privacy_title">Privacy</string>
+    <string name="about_privacy">Filtering runs entirely on your phone. Your messages are not sent anywhere, the app collects no statistics and shows no advertising of its own. The internet is used only for multimedia messages (MMS).</string>
+    <string name="about_license_title">License</string>
+    <string name="about_based_on">PayaPak is free software under the GNU General Public License v3.0, without any warranty: you may use, study, change and share it under the same license. It is a modified version (2026) of Fossify Messages, © Fossify and contributors.</string>
+    <string name="about_source_original">Source code of the original project (Fossify Messages)</string>
+    <string name="about_license_text">Read the GPL-3.0 license</string>
+    <string name="about_source_note">The source code of PayaPak will be published together with the public release.</string>
+    <string name="about_libraries_title">Open-source libraries</string>
+    <string name="about_libraries">Fossify Commons (GPL-3.0), EventBus, android-smsmms, IndicatorFastScroll (Apache-2.0).</string>
+    <string name="about_faq_title">Frequently asked questions</string>
+    <string name="about_cannot_open_link">Could not open the link</string>
+    <string name="about_safe_title">Never filtered</string>
+    <string name="about_safe">• Your contacts\n• People you have written to\n• Senders you marked “Not an ad”\n• One-time codes the app recognises\n• Bank transaction messages the app recognises</string>
+    <string name="about_mistakes_title">If the filter gets one wrong</string>
+    <string name="about_mistakes">A real message was blocked: open “Blocked ads”, tap the message and choose “Not an ad”.\n\nAn ad got through: open the conversation, long-press the message and choose “This is an ad” in the ⋮ menu.\n\nYour corrections stay on your phone. You can export them in Settings.</string>
+    <string name="about_faq_contacts_q">Why does the app ask for my contacts?</string>
+    <string name="about_faq_contacts_a">So that messages from people you know are never filtered. Without this permission the filter does nothing.</string>
+    <string name="about_faq_blocked_q">Where do blocked ads go, and for how long?</string>
+    <string name="about_faq_blocked_a">To “Blocked ads” in the main menu. They are deleted after the number of days chosen in Settings, under “Ad filter”.</string>
+    <string name="about_faq_schedule_q">Can I schedule a message?</string>
+    <string name="about_faq_schedule_a">Yes. Long-press the send button and pick the date and time.</string>
+    <string name="about_faq_mms_q">How do I send pictures or other multimedia messages?</string>
+    <string name="about_faq_mms_a">Multimedia messages are off by default. Turn on “Enable MMS” in Settings.</string>
+    <string name="ad_confidence_over">over %s</string>
+    <string name="language_phone_default">Phone default</string>
+    <string name="enable_mms">Enable MMS (attachments and group messages)</string>
+    <string name="mark_messages_as_ad_confirmation">Move the selected messages to Blocked ads? The sender is not blocked.</string>
+
+    <!-- first-start setup guide -->
+    <string name="setup_guide">Setup guide</string>
+    <string name="setup_skip">Skip</string>
+    <string name="setup_back">Back</string>
+    <string name="setup_next">Next</string>
+    <string name="setup_start">Start</string>
+    <string name="setup_done">Done</string>
+    <string name="setup_page_of">Page %1$d of %2$d</string>
+    <string name="setup_filter_title">Block advertising SMS?</string>
+    <string name="setup_filter_text">Ads from unknown senders go quietly to “Blocked ads”, where you can read or restore them. Your contacts and people you have written to are never filtered.</string>
+    <string name="setup_filter_yes">Yes, block ads</string>
+    <string name="setup_filter_yes_text">Recommended. Works entirely on your phone.</string>
+    <string name="setup_filter_no">No, show everything</string>
+    <string name="setup_filter_no_text">PayaPak works as an ordinary SMS app.</string>
+    <string name="setup_strictness_title">How strict should the filter be?</string>
+    <string name="setup_strictness_cautious">Blocks only near-certain ads. More ads get through.</string>
+    <string name="setup_strictness_balanced">Recommended for most people.</string>
+    <string name="setup_strictness_aggressive">Catches more ads, but may hide a real message.</string>
+    <string name="setup_filter_note">Blocked ads are kept for %d days. You can change all of this in Settings.</string>
+    <string name="setup_sending_title">Sending messages</string>
+    <string name="setup_schedule_title">Schedule a message</string>
+    <string name="setup_schedule_text">Write the message, then press and hold the send button and pick the date and time.</string>
+    <string name="setup_many_title">One message to several people</string>
+    <string name="setup_many_text">In a conversation, open the ⋮ menu, choose “Add Person”, add the others, confirm with ✓, then write and send. Each person gets a separate SMS (your operator counts each one), and replies arrive one by one.</string>
+    <string name="setup_long_title">Long messages</string>
+    <string name="setup_long_text">A long text is split into several SMS automatically. Settings can show a character counter while you write.</string>
+    <string name="setup_backup_title">Backup</string>
+    <string name="setup_export_title">Export messages</string>
+    <string name="setup_export_text">Settings, “Export messages”: saves your messages to a file in the place you choose.</string>
+    <string name="setup_import_title">Import messages</string>
+    <string name="setup_import_text">Settings, “Import messages”: restores such a file, or an XML backup made by the “SMS Backup &amp; Restore” app.</string>
+    <string name="setup_corrections_title">Export filter corrections</string>
+    <string name="setup_corrections_text">Settings, “Ad filter”, “Export corrections”: saves the messages on which you corrected the filter.</string>
+    <string name="setup_backup_note">These files contain the text of your messages. Keep them somewhere safe.</string>
+    <string name="setup_more_title">Good to know</string>
+    <string name="setup_pin_title">Pin and archive</string>
+    <string name="setup_pin_text">Press and hold a conversation to pin it to the top or to archive it.</string>
+    <string name="setup_search_title">Search</string>
+    <string name="setup_search_text">Search all your messages from the box at the top of the main screen.</string>
+    <string name="setup_reply_title">Reply from the notification</string>
+    <string name="setup_reply_text">Answer or mark as read without opening the app.</string>
+    <string name="setup_block_title">Block numbers and words</string>
+    <string name="setup_block_text">In Settings you can block phone numbers and keywords.</string>
+    <string name="setup_bin_title">Recycle bin</string>
+    <string name="setup_bin_text">Turn on “Move deleted items to recycle bin” in Settings to be able to undo a deletion.</string>
+    <string name="setup_lock_title">App lock</string>
+    <string name="setup_lock_text">Protect the app with a PIN, pattern or fingerprint in Settings.</string>
+    <string name="setup_look_title">Appearance</string>
+    <string name="setup_look_text">Colours, dark theme, font and text size can be changed in Settings.</string>
+    <string name="setup_sim_title">Two SIM cards</string>
+    <string name="setup_sim_text">Tap the SIM icon next to the message box to choose which card sends.</string>
+    <string name="setup_ready_title">Ready</string>
+    <string name="setup_ready_permissions">Android will now ask you to make PayaPak your default SMS app and to allow access to SMS, contacts and notifications. Without contacts the ad filter stays off, so that people you know are never filtered.</string>
+    <string name="setup_ready_mistakes">If the filter makes a mistake, use “Not an ad” or “This is an ad”.</string>
+    <string name="setup_ready_again">You can open this guide again from Settings.</string>
+    <string name="whats_new_title">What\'s new</string>
+    <string name="whats_new_continue">Continue</string>
+    <string-array name="whats_new_32">
+        <item>A blocked ad no longer moves its conversation to the top of the list.</item>
+        <item>The app starts in the light theme. A theme you saved yourself stays.</item>
+        <item>The app icon colour option and its warning are gone.</item>
+    </string-array>
+    <string name="send_delay">Send delay</string>
+    <string name="send_delay_off">Off</string>
+    <string name="send_delay_countdown">Sending in %s</string>
+    <string name="send_delay_edit">Edit</string>
+    <string name="send_delay_pending">Waiting to be sent</string>
+    <string name="send_delay_already_sent">The message has already been sent</string>
+    <string name="setup_delay_text">Choose a delay in Settings and you can still edit or cancel a message before it goes out.</string>
+    <string name="mute_conversation">Mute</string>
+    <string name="unmute_conversation">Unmute</string>
+    <string name="conversation_muted">Muted: new messages arrive silently</string>
+    <string name="conversation_unmuted">Unmuted</string>
+    <string name="muted">Muted</string>
+    <string name="channel_muted">Muted conversations</string>
+    <plurals name="send_delay_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <plurals name="send_delay_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string-array name="whats_new_33">
+        <item>Send delay: choose it in Settings, then edit or cancel a message before it goes out.</item>
+        <item>Mute a conversation: long-press it, then ⋮, Mute. Its messages arrive without sound.</item>
+    </string-array>
+    <string-array name="whats_new_34">
+        <item>The character counter now shows only while there is text in the message box.</item>
+    </string-array>
+    <string name="cleanup_title">Clean up old messages</string>
+    <string name="cleanup_intro">The filter checks new messages only. This looks through the messages already on your phone and shows which of them it considers adverts. Nothing moves until you confirm.\n\nContacts, people you have written to, trusted senders, codes, bank messages and pinned conversations are left alone.</string>
+    <string name="cleanup_scan">Scan messages</string>
+    <string name="cleanup_scanning">Checking messages: %1$d of %2$d</string>
+    <string name="cleanup_moving">Moving: %1$d of %2$d</string>
+    <string name="cleanup_restoring">Returning: %1$d of %2$d</string>
+    <string name="cleanup_strictness">Filter strictness: %s</string>
+    <string name="cleanup_found">Found %1$s from %2$s. Tap a sender to read them, and untick any you want to keep.</string>
+    <string name="cleanup_nothing">No old adverts found at this strictness.</string>
+    <string name="cleanup_move">Move %s</string>
+    <string name="cleanup_move_confirm">Move %s to Blocked ads? They stay there until you delete them, and you can return them all from this screen.</string>
+    <string name="cleanup_moved">Moved %s to Blocked ads.</string>
+    <string name="cleanup_skipped">Left in place because they could not be moved safely: %s.</string>
+    <string name="cleanup_open_blocked">Open Blocked ads</string>
+    <string name="cleanup_undo">Return all cleaned-up messages (%d)</string>
+    <string name="cleanup_undo_confirm">Return %s to your inbox?</string>
+    <string name="cleanup_restored">Returned %s to your inbox.</string>
+    <string name="cleanup_failed">Something went wrong. Nothing was deleted; you can try again.</string>
+    <string name="cleanup_needs_contacts">Allow access to contacts first, so that people you know are never moved.</string>
+    <string name="cleanup_reason">Old message · %s</string>
+    <string name="setup_cleanup_text">Adverts already on your phone? Settings → Clean up old messages.</string>
+    <plurals name="cleanup_sender_count">
+        <item quantity="one">%1$d of %2$d message</item>
+        <item quantity="other">%1$d of %2$d messages</item>
+    </plurals>
+    <plurals name="cleanup_messages">
+        <item quantity="one">%d message</item>
+        <item quantity="other">%d messages</item>
+    </plurals>
+    <plurals name="cleanup_senders">
+        <item quantity="one">%d sender</item>
+        <item quantity="other">%d senders</item>
+    </plurals>
+    <string-array name="whats_new_35">
+        <item>Clean up old adverts: Settings, Clean up old messages. You check the senders first, nothing is deleted, and you can undo it.</item>
+        <item>Blocked messages no longer reappear when you scroll up in a conversation.</item>
+    </string-array>
+    <string name="ad_export_share">Share</string>
+    <string name="ad_export_save">Save to file</string>
+    <string name="ad_export_include_not_ad">Also include messages I marked «Not an ad». These are real messages: send them only to someone you trust.</string>
+    <string name="ad_export_nothing_to_share">Nothing to share: no message marked «This is an ad» yet</string>
+    <string-array name="whats_new_100">
+        <item>First public version. The ad filter has a new model built only from patterns shared by many senders; it may judge some messages differently.</item>
+        <item>New installs start at the Cautious strictness. If you never changed it, yours is now Cautious too (Settings, Filter strictness).</item>
+        <item>Share your corrections to help the filter learn: Settings, Export corrections, Share.</item>
+        <item>Persian and English only. The call button now opens your phone app with the number filled in.</item>
+    </string-array>
 </resources>

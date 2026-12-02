@@ -15,7 +15,6 @@ import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.helpers.CONTACT_ID
 import org.fossify.commons.helpers.IS_PRIVATE
-import org.fossify.commons.helpers.PERMISSION_CALL_PHONE
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.SimpleContact
@@ -23,21 +22,19 @@ import org.fossify.messages.activities.ConversationDetailsActivity
 import org.fossify.messages.helpers.THREAD_ID
 import java.util.Locale
 
+/** Opens the phone app with the number filled in; the user starts the call (no call permission needed). */
 fun BaseSimpleActivity.dialNumber(phoneNumber: String, callback: (() -> Unit)? = null) {
     hideKeyboard()
-    handlePermission(PERMISSION_CALL_PHONE) {
-        val action = if (it) Intent.ACTION_CALL else Intent.ACTION_DIAL
-        Intent(action).apply {
-            data = Uri.fromParts("tel", phoneNumber, null)
+    Intent(Intent.ACTION_DIAL).apply {
+        data = Uri.fromParts("tel", phoneNumber, null)
 
-            try {
-                startActivity(this)
-                callback?.invoke()
-            } catch (_: ActivityNotFoundException) {
-                toast(org.fossify.commons.R.string.no_app_found)
-            } catch (e: Exception) {
-                showErrorToast(e)
-            }
+        try {
+            startActivity(this)
+            callback?.invoke()
+        } catch (_: ActivityNotFoundException) {
+            toast(org.fossify.commons.R.string.no_app_found)
+        } catch (e: Exception) {
+            showErrorToast(e)
         }
     }
 }

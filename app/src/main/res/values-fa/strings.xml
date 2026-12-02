@@ -76,7 +76,8 @@
     <string name="add_person">افزودن گیرنده</string>
     <string name="add_a_blocked_keyword">افزودن کلیدواژه‌ی مسدودشده</string>
     <string name="faq_3_text">بله، می‌توانید با نگه‌داشتن دکمه‌ی ارسال و انتخاب تاریخ و ساعت دلخواه، پیام‌ها را برای ارسال در آینده زمان‌بندی کنید.</string>
-    <string name="app_launcher_name">پیام‌ها</string>
+    <string name="app_launcher_name">پیاپک</string>
+    <string name="app_name">پیاپک</string>
     <string name="message_not_sent_short">پیام ارسال نشد</string>
     <string name="attachment">پیوست</string>
     <string name="start_conversation">گفت‌وگویی را آغاز کنید</string>
@@ -118,4 +119,270 @@
     <string name="group_mms">فراپیام گروهی</string>
     <string name="separate_messages">ارسال جداگانه</string>
     <string name="keywords">کلمه‌های کلیدی</string>
+
+    <!-- Ad filter: blocked ads (garbage) -->
+    <string name="garbage_title">تبلیغات مسدودشده</string>
+    <string name="garbage_menu_title">تبلیغات مسدودشده (%d)</string>
+    <string name="garbage_empty">هنوز تبلیغی مسدود نشده است</string>
+    <string name="not_an_ad">تبلیغ نیست</string>
+    <string name="mark_as_ad">تبلیغ است</string>
+    <string name="garbage_delete_all">حذف همه</string>
+    <string name="garbage_delete_all_confirmation">همه‌ی تبلیغات مسدودشده برای همیشه حذف شوند؟</string>
+    <string name="garbage_delete_selected_confirmation">پیام‌های انتخاب‌شده برای همیشه حذف شوند؟</string>
+    <string name="garbage_selected_count">%d مورد انتخاب شد</string>
+    <string name="garbage_not_ad_done">بازگردانده شد. پیام‌های این فرستنده دیگر فیلتر نمی‌شوند.</string>
+    <string name="mark_as_ad_confirmation">این گفتگو به «تبلیغات مسدودشده» منتقل شود و پیام‌های بعدی این فرستنده فیلتر شوند؟</string>
+    <string name="mark_as_ad_done">به «تبلیغات مسدودشده» منتقل شد</string>
+    <string name="ad_reason_model">تشخیص فیلتر</string>
+    <string name="ad_reason_sender">فرستنده‌ی تبلیغاتی</string>
+    <string name="ad_reason_text">همان متن یک تبلیغ شناخته‌شده</string>
+    <string name="ad_reason_user">به انتخاب شما</string>
+    <string name="ad_reason_other">فیلتر شده</string>
+
+    <!-- Ad filter: settings -->
+    <string name="ad_filter_section">فیلتر تبلیغات</string>
+    <string name="ad_filter_enable">مسدود کردن تبلیغات فرستنده‌های ناشناس</string>
+    <string name="ad_retention_label">نگهداری تبلیغات مسدودشده</string>
+    <string name="ad_retention_days">%d روز</string>
+    <string name="ad_sensitivity_label">سخت‌گیری فیلتر</string>
+    <string name="ad_sensitivity_cautious">محتاط — فقط تبلیغ‌های قطعی</string>
+    <string name="ad_sensitivity_balanced">متعادل (پیشنهادی)</string>
+    <string name="ad_sensitivity_aggressive">سخت‌گیر — تبلیغ بیشتری می‌گیرد، ولی ممکن است پیام واقعی را پنهان کند</string>
+    <string name="ad_sensitivity_short_cautious">محتاط</string>
+    <string name="ad_sensitivity_short_balanced">متعادل</string>
+    <string name="ad_sensitivity_short_aggressive">سخت‌گیر</string>
+    <string name="ad_blocked_count_label">تبلیغات مسدودشده</string>
+    <string name="ad_blocked_count_value">%d پیام در فهرست مسدودشده‌ها</string>
+    <string name="ad_trusted_senders">فرستنده‌های مورد اعتماد</string>
+    <string name="ad_blocked_senders">فرستنده‌های مسدود</string>
+    <string name="ad_senders_count">%d فرستنده</string>
+    <string name="ad_trusted_senders_empty">هنوز فرستنده مورد اعتمادی نیست. با زدن «تبلیغ نیست»، فرستنده به اینجا اضافه می‌شود.</string>
+    <string name="ad_blocked_senders_empty">هنوز فرستنده مسدودی نیست. با انتخاب «تبلیغ است»، فرستنده به اینجا اضافه می‌شود.</string>
+    <string name="ad_sender_remove_confirmation">%s از این فهرست حذف شود؟ پیام‌های این فرستنده دوباره توسط فیلتر بررسی می‌شود.</string>
+    <string name="ad_export_corrections">خروجی گرفتن از اصلاح‌ها</string>
+    <string name="ad_export_corrections_count">%d اصلاح روی این گوشی ذخیره شده</string>
+    <string name="ad_export_corrections_empty">هنوز اصلاحی ثبت نشده</string>
+    <string name="ad_export_corrections_done">%d اصلاح ذخیره شد</string>
+    <string name="ad_export_corrections_failed">خروجی گرفتن انجام نشد</string>
+    <string name="ad_export_corrections_summary">هم‌رسانی اصلاح‌های شما به یادگیری فیلتر کمک می‌کند. فایل شامل متن پیام‌هایی است که «تبلیغ است» زده‌اید و فقط به جایی می‌رود که خودتان انتخاب کنید.</string>
+
+    <!-- Translations added for the PayaPak fork -->
+    <string name="group_message_send_description">پیام چندنفره (MMS) پاسخ‌ها را در یک گفتگو نگه می‌دارد، اما ممکن است هزینه اپراتور داشته باشد. ارسال جداگانه برای هر نفر یک پیام می‌فرستد. بعداً می‌توانید این را در تنظیمات برنامه تغییر دهید.</string>
+    <string name="export_blocked_keywords">برون‌ریزی کلمه‌های مسدود</string>
+    <string name="import_blocked_keywords">درون‌ریزی کلمه‌های مسدود</string>
+    <string name="sms_error_radio_unavailable">پیام ارسال نشد: اتصال شبکه موبایل در دسترس نیست</string>
+    <string name="sms_error_encoding">پیام ارسال نشد: متن قابل پردازش نبود</string>
+    <string name="sms_error_limit_exceeded">پیام ارسال نشد: سقف ارسال پر شده است</string>
+    <string name="sms_error_fixed_dialing">پیام ارسال نشد: شماره‌گیری ثابت (FDN) مانع شد</string>
+    <string name="sms_error_short_code_not_allowed">پیام ارسال نشد. دسترسی پیامک‌های ویژه (Premium) را بررسی کنید</string>
+    <string name="sms_error_network_rejected">پیام ارسال نشد: شبکه آن را نپذیرفت</string>
+    <string name="sms_error_invalid_arguments">پیام ارسال نشد: مشخصات ارسال نامعتبر است</string>
+    <string name="sms_error_invalid_state">پیام ارسال نشد: گوشی آماده نیست</string>
+    <string name="sms_error_no_memory">پیام ارسال نشد: حافظه کافی نیست</string>
+    <string name="sms_error_invalid_format">پیام ارسال نشد: قالب پیام خطا دارد</string>
+    <string name="sms_error_system">پیام ارسال نشد: خطای سرویس گوشی</string>
+    <string name="sms_error_modem">پیام ارسال نشد: خطای ارتباط گوشی</string>
+    <string name="sms_error_network">پیام ارسال نشد: خطای شبکه</string>
+    <string name="sms_error_service_center">پیام ارسال نشد. شماره مرکز پیام را بررسی کنید</string>
+    <string name="sms_error_not_allowed">پیام ارسال نشد: ارسال مجاز نیست</string>
+    <string name="message_send_retry_later">پیام ارسال نشد. بعداً دوباره تلاش کنید</string>
+    <string name="sms_error_cancelled">ارسال لغو شد</string>
+    <string name="sms_error_not_supported">پیام ارسال نشد: روش ارسال پشتیبانی نمی‌شود</string>
+    <string name="sms_error_bluetooth">پیام ارسال نشد: خطای بلوتوث</string>
+    <string name="sms_error_emergency">پیام ارسال نشد: حالت اضطراری فعال است</string>
+    <string name="sms_error_no_sim_selected">پیام ارسال نشد: یک سیم‌کارت برای پیام‌ها انتخاب کنید</string>
+    <string name="sms_error_user_not_allowed">پیام ارسال نشد: این کاربر اجازه ارسال پیام ندارد</string>
+    <string name="sms_error_network_not_ready">پیام ارسال نشد: شبکه آماده نیست</string>
+    <string name="sms_error_sim_missing">پیام ارسال نشد: سیم‌کارتی پیدا نشد</string>
+    <string name="sms_error_call_in_progress">پیام ارسال نشد. بعد از پایان تماس دوباره تلاش کنید</string>
+    <string name="sms_error_access_barred">پیام ارسال نشد: دسترسی به شبکه مسدود است</string>
+    <string name="sms_sending_error_details">%1$s (S%2$d)</string>
+    <string name="sms_sending_error_radio_details">%1$s (S%2$d/%3$d)</string>
+    <string name="sms_preparation_error_details">%1$s (A%2$d)</string>
+    <string name="mms_error_invalid_apn">پیام ارسال نشد. تنظیمات APN را بررسی کنید</string>
+    <string name="mms_error_connection">پیام ارسال نشد: اتصال به اپراتور برقرار نشد</string>
+    <string name="mms_error_http">پیام ارسال نشد: درخواست به اپراتور ناموفق بود</string>
+    <string name="mms_error_io">پیام ارسال نشد: دسترسی به محتوای آن ممکن نبود</string>
+    <string name="mms_error_configuration">پیام ارسال نشد: تنظیمات اپراتور در دسترس نیست</string>
+    <string name="mms_error_no_network">پیام ارسال نشد: اتصال داده وجود ندارد</string>
+    <string name="message_send_sim_unavailable">پیام ارسال نشد: سیم‌کارت در دسترس نیست</string>
+    <string name="mms_error_sim_inactive">پیام ارسال نشد: سیم‌کارت غیرفعال است</string>
+    <string name="mms_error_data_disabled">پیام ارسال نشد. تنظیمات داده موبایل را بررسی کنید</string>
+    <string name="mms_error_carrier_disabled">پیام ارسال نشد: اپراتور اجازه MMS نمی‌دهد</string>
+    <string name="mms_sending_error_details">%1$s (M%2$d)</string>
+    <string name="mms_sending_error_http_details">%1$s (M%2$d/%3$d)</string>
+    <string name="faq_4_title">چرا پاسخ‌های پیام گروهی من برای گیرندگان به‌صورت پیام‌های جداگانه نمایش داده می‌شود؟</string>
+    <string name="faq_4_text">باید گزینه «ارسال پیام گروهی در قالب فراپیام» را در تنظیمات برنامه فعال کنید. این کار تضمین می‌کند پیام‌های گروهی به‌صورت MMS واقعی ارسال شوند و همه اعضا پاسخ‌های یکدیگر را ببینند.</string>
+    <string name="play">پخش</string>
+    <string name="pause">توقف</string>
+
+    <!-- About -->
+    <string name="about_title">درباره</string>
+    <string name="about_version">نسخه \u200E%s\u200E</string>
+    <string name="about_description">پیاپک یک برنامه رایگان پیامک است که تبلیغات را از صندوق پیام‌هایتان دور نگه می‌دارد. پیام‌های تبلیغاتی فرستنده‌های ناشناس بی‌صدا و بدون اعلان به «تبلیغات مسدودشده» می‌روند و می‌توانید آن‌ها را بخوانید یا برگردانید.</string>
+    <string name="about_privacy_title">حریم خصوصی</string>
+    <string name="about_privacy">تشخیص تبلیغ کاملاً روی گوشی شما انجام می‌شود. پیام‌هایتان جایی فرستاده نمی‌شود، برنامه آماری جمع نمی‌کند و خودش هم تبلیغی نشان نمی‌دهد. اینترنت فقط برای پیام‌های چندرسانه‌ای (MMS) استفاده می‌شود.</string>
+    <string name="about_license_title">مجوز</string>
+    <string name="about_based_on">پیاپک نرم‌افزار آزاد است و تحت مجوز عمومی گنو نسخه ۳ (GPL-3.0)، بدون هیچ ضمانتی، عرضه می‌شود: می‌توانید آن را با همین مجوز استفاده کنید، بررسی کنید، تغییر دهید و به اشتراک بگذارید. این برنامه نسخه تغییریافته (۲۰۲۶) Fossify Messages است؛ حق نشر © Fossify و مشارکت‌کنندگان.</string>
+    <string name="about_source_original">کد منبع پروژه اصلی (Fossify Messages)</string>
+    <string name="about_license_text">خواندن متن مجوز GPL-3.0</string>
+    <string name="about_source_note">کد منبع پیاپک همراه با انتشار عمومی منتشر خواهد شد.</string>
+    <string name="about_libraries_title">کتابخانه‌های متن‌باز</string>
+    <string name="about_libraries">Fossify Commons (GPL-3.0)، EventBus، android-smsmms، IndicatorFastScroll (Apache-2.0).</string>
+    <string name="about_faq_title">پرسش‌های متداول</string>
+    <string name="about_cannot_open_link">باز کردن پیوند ممکن نشد</string>
+    <string name="about_safe_title">پیام‌هایی که فیلتر نمی‌شوند</string>
+    <string name="about_safe">• پیام مخاطبان شما\n• پیام کسانی که به آن‌ها پیام داده‌اید\n• پیام فرستنده‌هایی که برایشان «تبلیغ نیست» زده‌اید\n• رمزهای یک‌بارمصرفی که برنامه تشخیص دهد\n• پیام‌های تراکنش بانکی که برنامه تشخیص دهد</string>
+    <string name="about_mistakes_title">اگر فیلتر اشتباه کرد</string>
+    <string name="about_mistakes">پیام درستی مسدود شده است: «تبلیغات مسدودشده» را باز کنید، روی پیام بزنید و «تبلیغ نیست» را انتخاب کنید.\n\nتبلیغی وارد صندوق شده است: گفتگو را باز کنید، پیام را نگه دارید و از منوی ⋮ گزینه «تبلیغ است» را بزنید.\n\nاصلاح‌های شما روی گوشی می‌مانند و می‌توانید از تنظیمات از آن‌ها خروجی بگیرید.</string>
+    <string name="about_faq_contacts_q">چرا برنامه دسترسی به مخاطبان می‌خواهد؟</string>
+    <string name="about_faq_contacts_a">تا پیام آشنایان هرگز فیلتر نشود. بدون این دسترسی، فیلتر هیچ کاری انجام نمی‌دهد.</string>
+    <string name="about_faq_blocked_q">تبلیغات مسدودشده کجا می‌روند و تا کی می‌مانند؟</string>
+    <string name="about_faq_blocked_a">به «تبلیغات مسدودشده» در منوی صفحه اصلی. پس از تعداد روزی که در تنظیمات، بخش «فیلتر تبلیغات»، انتخاب کرده‌اید پاک می‌شوند.</string>
+    <string name="about_faq_schedule_q">می‌توانم پیام را زمان‌بندی کنم؟</string>
+    <string name="about_faq_schedule_a">بله. دکمه ارسال را نگه دارید و تاریخ و ساعت را انتخاب کنید.</string>
+    <string name="about_faq_mms_q">چطور عکس یا پیام چندرسانه‌ای بفرستم؟</string>
+    <string name="about_faq_mms_a">فراپیام به‌طور پیش‌فرض خاموش است. در تنظیمات، «فعال‌سازی فراپیام (MMS)» را روشن کنید.</string>
+    <string name="ad_confidence_over">بیش از %s</string>
+    <string name="language_phone_default">پیش‌فرض گوشی</string>
+    <string name="enable_mms">فعال‌سازی فراپیام (MMS): پیوست و پیام گروهی</string>
+    <string name="mark_messages_as_ad_confirmation">پیام‌های انتخاب‌شده به «تبلیغات مسدودشده» منتقل شوند؟ فرستنده مسدود نمی‌شود.</string>
+
+    <!-- first-start setup guide -->
+    <string name="setup_guide">راهنمای راه‌اندازی</string>
+    <string name="setup_skip">رد کردن</string>
+    <string name="setup_back">قبلی</string>
+    <string name="setup_next">بعدی</string>
+    <string name="setup_start">شروع</string>
+    <string name="setup_done">پایان</string>
+    <string name="setup_page_of">صفحه %1$d از %2$d</string>
+    <string name="setup_filter_title">پیامک‌های تبلیغاتی مسدود شوند؟</string>
+    <string name="setup_filter_text">تبلیغ‌های فرستنده‌های ناشناس بی‌صدا به «تبلیغات مسدودشده» می‌روند و می‌توانید آن‌ها را بخوانید یا برگردانید. پیام مخاطبان و کسانی که به آن‌ها پیام داده‌اید هرگز فیلتر نمی‌شود.</string>
+    <string name="setup_filter_yes">بله، تبلیغات مسدود شوند</string>
+    <string name="setup_filter_yes_text">پیشنهادی. کاملاً روی گوشی شما کار می‌کند.</string>
+    <string name="setup_filter_no">نه، همه پیام‌ها نمایش داده شوند</string>
+    <string name="setup_filter_no_text">پیاپک مانند یک برنامه پیامک معمولی کار می‌کند.</string>
+    <string name="setup_strictness_title">فیلتر چقدر سخت‌گیر باشد؟</string>
+    <string name="setup_strictness_cautious">فقط تبلیغ‌های تقریباً قطعی مسدود می‌شوند. تبلیغ بیشتری رد می‌شود.</string>
+    <string name="setup_strictness_balanced">پیشنهادی برای بیشتر افراد.</string>
+    <string name="setup_strictness_aggressive">تبلیغ بیشتری می‌گیرد، اما ممکن است پیام درستی را پنهان کند.</string>
+    <string name="setup_filter_note">تبلیغ‌های مسدودشده %d روز نگه داشته می‌شوند. همه این‌ها را می‌توانید در تنظیمات تغییر دهید.</string>
+    <string name="setup_sending_title">فرستادن پیام</string>
+    <string name="setup_schedule_title">زمان‌بندی پیام</string>
+    <string name="setup_schedule_text">پیام را بنویسید، سپس دکمه ارسال را نگه دارید و تاریخ و ساعت را انتخاب کنید.</string>
+    <string name="setup_many_title">یک پیام برای چند نفر</string>
+    <string name="setup_many_text">در گفت‌وگو، منوی ⋮ را باز کنید، «افزودن گیرنده» را بزنید، بقیه را اضافه و با ✓ تأیید کنید، سپس بنویسید و بفرستید. هر نفر یک پیامک جداگانه می‌گیرد (اپراتور هر کدام را حساب می‌کند) و پاسخ‌ها جداگانه می‌رسند.</string>
+    <string name="setup_long_title">پیام‌های بلند</string>
+    <string name="setup_long_text">متن بلند خودکار به چند پیامک تقسیم می‌شود. در تنظیمات می‌توانید شمارشگر نویسه‌ها را هنگام نوشتن روشن کنید.</string>
+    <string name="setup_backup_title">پشتیبان‌گیری</string>
+    <string name="setup_export_title">برون‌برد پیام‌ها</string>
+    <string name="setup_export_text">تنظیمات، «برون‌برد پیام‌ها»: پیام‌ها را در فایلی که جایش را خودتان انتخاب می‌کنید ذخیره می‌کند.</string>
+    <string name="setup_import_title">درون‌برد پیام‌ها</string>
+    <string name="setup_import_text">تنظیمات، «درون‌برد پیام‌ها»: چنین فایلی، یا پشتیبان XML برنامه «SMS Backup &amp; Restore» را برمی‌گرداند.</string>
+    <string name="setup_corrections_title">خروجی اصلاح‌های فیلتر</string>
+    <string name="setup_corrections_text">تنظیمات، «فیلتر تبلیغات»، «خروجی گرفتن از اصلاح‌ها»: پیام‌هایی را که تشخیص فیلتر را برایشان اصلاح کرده‌اید ذخیره می‌کند.</string>
+    <string name="setup_backup_note">این فایل‌ها متن پیام‌های شما را دارند. آن‌ها را جای امنی نگه دارید.</string>
+    <string name="setup_more_title">خوب است بدانید</string>
+    <string name="setup_pin_title">سنجاق و بایگانی</string>
+    <string name="setup_pin_text">یک گفت‌وگو را نگه دارید تا آن را به بالا سنجاق یا بایگانی کنید.</string>
+    <string name="setup_search_title">جست‌وجو</string>
+    <string name="setup_search_text">از کادر بالای صفحه اصلی در همه پیام‌ها جست‌وجو کنید.</string>
+    <string name="setup_reply_title">پاسخ از اعلان</string>
+    <string name="setup_reply_text">بدون باز کردن برنامه پاسخ دهید یا پیام را خوانده‌شده کنید.</string>
+    <string name="setup_block_title">مسدود کردن شماره و کلیدواژه</string>
+    <string name="setup_block_text">در تنظیمات می‌توانید شماره‌ها و کلیدواژه‌ها را مسدود کنید.</string>
+    <string name="setup_bin_title">زباله‌دان</string>
+    <string name="setup_bin_text">«انتقال موارد حذف‌شده به زباله‌دان» را در تنظیمات روشن کنید تا بتوانید حذف را برگردانید.</string>
+    <string name="setup_lock_title">قفل برنامه</string>
+    <string name="setup_lock_text">در تنظیمات برنامه را با رمز، الگو یا اثر انگشت محافظت کنید.</string>
+    <string name="setup_look_title">ظاهر برنامه</string>
+    <string name="setup_look_text">رنگ‌ها، حالت تیره، قلم و اندازه نوشته‌ها در تنظیمات قابل تغییرند.</string>
+    <string name="setup_sim_title">دو سیم‌کارت</string>
+    <string name="setup_sim_text">نماد سیم‌کارت کنار کادر پیام را بزنید تا انتخاب کنید از کدام سیم‌کارت فرستاده شود.</string>
+    <string name="setup_ready_title">آماده است</string>
+    <string name="setup_ready_permissions">اکنون اندروید از شما می‌خواهد پیاپک را برنامه پیش‌فرض پیامک کنید و دسترسی به پیامک، مخاطبان و اعلان‌ها را بدهید. بدون دسترسی مخاطبان، فیلتر تبلیغات کار نمی‌کند تا پیام آشنایان هرگز فیلتر نشود.</string>
+    <string name="setup_ready_mistakes">اگر فیلتر اشتباه کرد، از «تبلیغ نیست» یا «تبلیغ است» استفاده کنید.</string>
+    <string name="setup_ready_again">این راهنما را می‌توانید دوباره از تنظیمات باز کنید.</string>
+    <string name="whats_new_title">تازه‌های این نسخه</string>
+    <string name="whats_new_continue">ادامه</string>
+    <string-array name="whats_new_32">
+        <item>تبلیغ مسدودشده دیگر گفت‌وگوی فرستنده را به بالای فهرست نمی‌برد.</item>
+        <item>برنامه در حالت روشن باز می‌شود. ظاهری که خودتان ذخیره کرده‌اید می‌ماند.</item>
+        <item>گزینهٔ رنگ نماد برنامه و هشدار آن حذف شد.</item>
+    </string-array>
+    <string name="send_delay">تأخیر در ارسال</string>
+    <string name="send_delay_off">خاموش</string>
+    <string name="send_delay_countdown">%s تا ارسال</string>
+    <string name="send_delay_edit">ویرایش</string>
+    <string name="send_delay_pending">در انتظار ارسال</string>
+    <string name="send_delay_already_sent">پیام پیش‌تر ارسال شده است</string>
+    <string name="setup_delay_text">در تنظیمات تأخیر انتخاب کنید تا پیش از ارسال بتوانید پیام را ویرایش یا لغو کنید.</string>
+    <string name="mute_conversation">بی‌صدا کردن</string>
+    <string name="unmute_conversation">صدادار کردن</string>
+    <string name="conversation_muted">بی‌صدا شد: پیام‌های تازه بدون صدا می‌رسند</string>
+    <string name="conversation_unmuted">صدادار شد</string>
+    <string name="muted">بی‌صدا</string>
+    <string name="channel_muted">گفت‌وگوهای بی‌صدا</string>
+    <plurals name="send_delay_seconds">
+        <item quantity="one">%d ثانیه</item>
+        <item quantity="other">%d ثانیه</item>
+    </plurals>
+    <plurals name="send_delay_minutes">
+        <item quantity="one">%d دقیقه</item>
+        <item quantity="other">%d دقیقه</item>
+    </plurals>
+    <string-array name="whats_new_33">
+        <item>تأخیر در ارسال: آن را در تنظیمات انتخاب کنید و پیش از ارسال، پیام را ویرایش یا لغو کنید.</item>
+        <item>بی‌صدا کردن گفت‌وگو: آن را نگه دارید، سپس ⋮ و «بی‌صدا کردن». پیام‌هایش بدون صدا می‌رسند.</item>
+    </string-array>
+    <string-array name="whats_new_34">
+        <item>شمارشگر نویسه‌ها فقط وقتی دیده می‌شود که در کادر پیام متنی باشد.</item>
+    </string-array>
+    <string name="cleanup_title">پاک‌سازی پیام‌های قدیمی</string>
+    <string name="cleanup_intro">فیلتر فقط پیام‌های تازه را بررسی می‌کند. این بخش پیام‌هایی را که از پیش روی گوشی هستند بررسی می‌کند و نشان می‌دهد کدام‌ها را تبلیغ می‌داند. تا تأیید نکنید چیزی جابه‌جا نمی‌شود.\n\nمخاطبان، کسانی که به آن‌ها پیام داده‌اید، فرستنده‌های مورد اعتماد، رمزها، پیام‌های بانکی و گفت‌وگوهای سنجاق‌شده دست‌نخورده می‌مانند.</string>
+    <string name="cleanup_scan">بررسی پیام‌ها</string>
+    <string name="cleanup_scanning">در حال بررسی: %1$d از %2$d</string>
+    <string name="cleanup_moving">در حال انتقال: %1$d از %2$d</string>
+    <string name="cleanup_restoring">در حال بازگرداندن: %1$d از %2$d</string>
+    <string name="cleanup_strictness">سخت‌گیری فیلتر: %s</string>
+    <string name="cleanup_found">%1$s از %2$s پیدا شد. برای خواندن روی فرستنده بزنید و تیک هر کدام را که می‌خواهید بماند بردارید.</string>
+    <string name="cleanup_nothing">با این میزان سخت‌گیری تبلیغ قدیمی پیدا نشد.</string>
+    <string name="cleanup_move">انتقال %s</string>
+    <string name="cleanup_move_confirm">%s به تبلیغات مسدودشده منتقل شود؟ تا خودتان حذف نکنید آن‌جا می‌مانند و می‌توانید همه را از همین صفحه بازگردانید.</string>
+    <string name="cleanup_moved">%s به تبلیغات مسدودشده منتقل شد.</string>
+    <string name="cleanup_skipped">چون نمی‌شد با اطمینان جابه‌جایشان کرد سر جایشان ماندند: %s.</string>
+    <string name="cleanup_open_blocked">دیدن تبلیغات مسدودشده</string>
+    <string name="cleanup_undo">بازگرداندن همه پیام‌های پاک‌سازی‌شده (%d)</string>
+    <string name="cleanup_undo_confirm">%s به صندوق ورودی بازگردد؟</string>
+    <string name="cleanup_restored">%s به صندوق ورودی بازگشت.</string>
+    <string name="cleanup_failed">مشکلی پیش آمد. چیزی حذف نشده است؛ دوباره امتحان کنید.</string>
+    <string name="cleanup_needs_contacts">اول دسترسی مخاطبان را بدهید تا پیام آشنایان هرگز جابه‌جا نشود.</string>
+    <string name="cleanup_reason">پیام قدیمی · %s</string>
+    <string name="setup_cleanup_text">تبلیغ‌های قدیمی روی گوشی دارید؟ تنظیمات ← پاک‌سازی پیام‌های قدیمی.</string>
+    <plurals name="cleanup_sender_count">
+        <item quantity="one">%1$d از %2$d پیام</item>
+        <item quantity="other">%1$d از %2$d پیام</item>
+    </plurals>
+    <plurals name="cleanup_messages">
+        <item quantity="one">%d پیام</item>
+        <item quantity="other">%d پیام</item>
+    </plurals>
+    <plurals name="cleanup_senders">
+        <item quantity="one">%d فرستنده</item>
+        <item quantity="other">%d فرستنده</item>
+    </plurals>
+    <string-array name="whats_new_35">
+        <item>پاک‌سازی تبلیغ‌های قدیمی: تنظیمات، «پاک‌سازی پیام‌های قدیمی». اول فرستنده‌ها را می‌بینید، چیزی حذف نمی‌شود و می‌توانید برگردانید.</item>
+        <item>پیام‌های مسدودشده دیگر با بالا رفتن در گفت‌وگو دوباره دیده نمی‌شوند.</item>
+    </string-array>
+    <string name="ad_export_share">هم‌رسانی</string>
+    <string name="ad_export_save">ذخیره در فایل</string>
+    <string name="ad_export_include_not_ad">پیام‌هایی که «تبلیغ نیست» زده‌ام هم باشد. این‌ها پیام‌های واقعی‌اند: فقط برای کسی بفرستید که به او اعتماد دارید.</string>
+    <string name="ad_export_nothing_to_share">چیزی برای هم‌رسانی نیست: هنوز پیامی «تبلیغ است» نخورده</string>
+    <string-array name="whats_new_100">
+        <item>نخستین نسخهٔ عمومی. فیلتر تبلیغات مدل تازه‌ای دارد که فقط از الگوهای مشترک میان فرستنده‌های بسیار ساخته شده و ممکن است برخی پیام‌ها را متفاوت داوری کند.</item>
+        <item>نصب‌های تازه با سخت‌گیری «محتاط» شروع می‌شوند. اگر آن را هرگز تغییر نداده‌اید، مال شما هم اکنون «محتاط» است (تنظیمات، سخت‌گیری فیلتر).</item>
+        <item>با هم‌رسانی اصلاح‌هایتان به یادگیری فیلتر کمک کنید: تنظیمات، خروجی گرفتن از اصلاح‌ها، هم‌رسانی.</item>
+        <item>فقط فارسی و انگلیسی. دکمهٔ تماس اکنون برنامهٔ تلفن را با شمارهٔ آماده باز می‌کند.</item>
+    </string-array>
 </resources>

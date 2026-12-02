@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Persian translations for strings that live in the Fossify commons library but have no Persian text there.
+     Same names as in commons, so these override the library's (English) fallback. -->
+<resources>
+    <string name="add_contact">افزودن مخاطب</string>
+    <string name="allow_alarm_scheduled_messages">باید به برنامه اجازه دسترسی به آلارم‌های داخلی را بدهید، وگرنه نمی‌تواند پیام‌های زمان‌بندی‌شده را ارسال کند.</string>
+    <string name="allow_notifications_incoming_messages">باید به برنامه اجازه نمایش اعلان‌ها را بدهید، وگرنه نمی‌تواند پیام‌های دریافتی را نشان دهد.</string>
+    <string name="block_confirmation">مطمئنید می‌خواهید «%s» را مسدود کنید؟</string>
+    <string name="change_date_and_time_format">تغییر قالب تاریخ و ساعت</string>
+    <string name="color_customization">ظاهر برنامه</string>
+    <string name="confirm_selection">تأیید انتخاب</string>
+    <string name="contact_details">جزئیات مخاطب</string>
+    <string name="deletion_confirmation">مطمئنید می‌خواهید %s را حذف کنید؟</string>
+    <string name="empty_recycle_bin">خالی کردن زباله‌دان</string>
+    <string name="faq_9_title_commons">چطور می‌توانم چند مورد را همزمان انتخاب کنم؟</string>
+    <string name="faq_9_text_commons">چند راه دارد. اول: روی یک مورد فشار طولانی بدهید تا حالت انتخاب شروع شود، سپس با یک لمس کوتاه موارد دیگر را انتخاب کنید. دوم: مثل انتخاب با ماوس در رایانه، حالت انتخاب را با فشار طولانی روی یک مورد شروع کنید و در حالی که انگشتتان روی صفحه است آن را روی موارد دیگر بکشید. سوم: روی یک مورد فشار طولانی بدهید، سپس روی مورد دیگری فشار طولانی بدهید تا همه موارد بین آن‌ها انتخاب شوند. برای انتخاب همه، روی یک مورد فشار طولانی بدهید و سپس روی شمارنده انتخاب در گوشه بالای صفحه بزنید؛ این کار همه را انتخاب یا از حالت انتخاب خارج می‌کند.</string>
+    <string name="filename_without_json">نام فایل (بدون .json)</string>
+    <string name="filename_without_txt">نام فایل (بدون .txt)</string>
+    <string name="fingerprint_setup_successfully">حفاظت با موفقیت تنظیم شد. اگر در بازنشانی آن مشکلی پیش آمد، برنامه را دوباره نصب کنید.</string>
+    <string name="general_settings">عمومی</string>
+    <string name="importing_some_entries_failed">درون‌ریزی برخی موارد ناموفق بود</string>
+    <string name="invalid_name">نام شامل نویسه‌های نامعتبر است</string>
+    <string name="migrating">انتقال داده</string>
+    <string name="more_info">اطلاعات بیشتر</string>
+    <string name="move_items_into_recycle_bin">انتقال موارد حذف‌شده به زباله‌دان</string>
+    <string name="move_to_recycle_bin_confirmation">مطمئنید می‌خواهید %s را به زباله‌دان منتقل کنید؟</string>
+    <string name="name_taken">فایل یا پوشه‌ای با این نام از قبل وجود دارد</string>
+    <string name="no_entries_for_exporting">موردی برای برون‌ریزی پیدا نشد</string>
+    <string name="no_entries_for_importing">موردی برای درون‌ریزی پیدا نشد</string>
+    <string name="notifications">اعلان‌ها</string>
+    <string name="password_protect_whole_app">محافظت از کل برنامه با گذرواژه</string>
+    <string name="protection_setup_successfully">گذرواژه با موفقیت تنظیم شد. اگر آن را فراموش کنید باید برنامه را دوباره نصب کنید.</string>
+    <string name="recycle_bin_empty">زباله‌دان خالی است</string>
+    <string name="security">امنیت</string>
+    <string name="show_the_recycle_bin">نمایش زباله‌دان</string>
+    <string name="system_service_disabled">سرویس سیستم برای انتخاب فایل و پوشه در دسترس نیست</string>
+    <string name="take_photo">گرفتن عکس</string>
+    <string name="unknown_error_occurred">خطای ناشناخته‌ای رخ داد</string>
+</resources>

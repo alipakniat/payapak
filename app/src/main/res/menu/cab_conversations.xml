@@ -16,6 +16,14 @@
         android:title="@string/unpin_conversation"
         app:showAsAction="always" />
     <item
+        android:id="@+id/cab_mute"
+        android:title="@string/mute_conversation"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/cab_unmute"
+        android:title="@string/unmute_conversation"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/cab_dial_number"
         android:icon="@drawable/ic_phone_vector"
         android:showAsAction="always"

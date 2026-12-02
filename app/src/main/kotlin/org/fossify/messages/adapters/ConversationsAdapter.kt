@@ -3,6 +3,7 @@ package org.fossify.messages.adapters
 import android.content.Intent
 import android.text.TextUtils
 import android.view.Menu
+import org.fossify.commons.extensions.toast
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.extensions.addBlockedNumber
 import org.fossify.commons.extensions.copyToClipboard
@@ -11,6 +12,8 @@ import org.fossify.commons.extensions.notificationManager
 import org.fossify.commons.helpers.KEY_PHONE
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
+import org.fossify.messages.extensions.hideConversationsForDeletion
+import org.fossify.messages.extensions.deleteHiddenConversations
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.dialogs.RenameConversationDialog
@@ -22,6 +25,7 @@ import org.fossify.messages.extensions.markThreadMessagesRead
 import org.fossify.messages.extensions.markThreadMessagesUnread
 import org.fossify.messages.extensions.renameConversation
 import org.fossify.messages.extensions.updateConversationArchivedStatus
+import org.fossify.messages.helpers.Mute
 import org.fossify.messages.helpers.refreshConversations
 import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.fossify.messages.models.Conversation
@@ -56,8 +60,19 @@ class ConversationsAdapter(
             findItem(R.id.cab_mark_as_read).isVisible = selectedItems.any { !it.read }
             findItem(R.id.cab_mark_as_unread).isVisible = selectedItems.any { it.read }
             findItem(R.id.cab_archive).isVisible = archiveAvailable
+            findItem(R.id.cab_mute).isVisible = selectedItems.any { !isMuted(it) }
+            findItem(R.id.cab_unmute).isVisible = selectedItems.any { isMuted(it) }
             checkPinBtnVisibility(this)
         }
+    }
+
+    private fun setMuted(muted: Boolean) {
+        getSelectedItems().forEach {
+            Mute.setMuted(activity.config, it.threadId, it.phoneNumber.takeUnless { _ -> it.isGroupConversation }, muted)
+        }
+        activity.toast(if (muted) R.string.conversation_muted else R.string.conversation_unmuted)
+        updateMutedMarks()
+        finishActMode()
     }
 
     override fun actionItemPressed(id: Int) {
@@ -79,6 +94,8 @@ class ConversationsAdapter(
 
             R.id.cab_mark_as_read -> markAsRead()
             R.id.cab_mark_as_unread -> markAsUnread()
+            R.id.cab_mute -> setMuted(true)
+            R.id.cab_unmute -> setMuted(false)
             R.id.cab_pin_conversation -> pinConversation(true)
             R.id.cab_unpin_conversation -> pinConversation(false)
             R.id.cab_select_all -> selectAll()
@@ -197,28 +214,20 @@ class ConversationsAdapter(
 
         val conversationsToRemove =
             currentList.filter { selectedKeys.contains(it.hashCode()) } as ArrayList<Conversation>
-        conversationsToRemove.forEach {
-            activity.deleteConversation(it.threadId)
-            activity.notificationManager.cancel(it.threadId.hashCode())
-        }
-
+        val threadIds = conversationsToRemove.map { it.threadId }
         val newList = try {
             currentList.toMutableList().apply { removeAll(conversationsToRemove) }
         } catch (ignored: Exception) {
             currentList.toMutableList()
         }
 
+        // drop the rows at once; the slow removal from the SMS store continues in the background
+        activity.hideConversationsForDeletion(threadIds)
         activity.runOnUiThread {
-            if (newList.none { selectedKeys.contains(it.hashCode()) }) {
-                refreshConversations()
-                finishActMode()
-            } else {
-                submitList(newList)
-                if (newList.isEmpty()) {
-                    refreshConversations()
-                }
-            }
+            submitList(newList)
+            finishActMode()
         }
+        activity.deleteHiddenConversations(threadIds)
     }
 
     private fun renameConversation(conversation: Conversation) {

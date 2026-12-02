@@ -14,8 +14,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
-    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- the library asks for this to share themes between the original project's apps; not used here -->
+    <uses-permission
+        android:name="org.fossify.android.permission.WRITE_GLOBAL_SETTINGS"
+        tools:node="remove" />
 
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission
@@ -47,6 +49,58 @@
             android:name=".activities.MainActivity"
             android:configChanges="orientation"
             android:exported="true" />
+
+        <activity
+            android:name=".activities.SetupActivity"
+            android:configChanges="orientation"
+            android:exported="false" />
+
+        <activity
+            android:name=".activities.WhatsNewActivity"
+            android:configChanges="orientation"
+            android:exported="false" />
+
+        <activity
+            android:name=".activities.ManageAdSendersActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/ad_trusted_senders"
+            android:parentActivityName=".activities.SettingsActivity" />
+
+        <!-- remembers the in-app language choice on Android 8-12 (Android 13+ stores it itself) -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
+        <activity
+            android:name=".activities.AboutActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/about_title"
+            android:parentActivityName=".activities.MainActivity" />
+
+        <activity
+            android:name=".activities.GarbageActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/garbage_title"
+            android:parentActivityName=".activities.MainActivity" />
+
+        <activity
+            android:name=".activities.CleanupActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:parentActivityName=".activities.MainActivity" />
+
+        <activity
+            android:name=".activities.CleanupSenderActivity"
+            android:configChanges="orientation"
+            android:exported="false" />
 
         <activity
             android:name=".activities.RecycleBinConversationsActivity"
@@ -116,13 +170,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-
-        <activity
-            android:name="org.fossify.commons.activities.AboutActivity"
-            android:configChanges="orientation"
-            android:exported="false"
-            android:label="@string/about"
-            android:parentActivityName=".activities.MainActivity" />
 
         <activity
             android:name="org.fossify.commons.activities.CustomizationActivity"

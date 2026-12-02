@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager.IMPORTANCE_HIGH
+import android.app.NotificationManager.IMPORTANCE_LOW
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -46,11 +47,18 @@ class NotificationHelper(private val context: Context) {
         sender: String?,
         alertOnlyOnce: Boolean = false
     ) {
+        // a picture message can come from a group, where muting one member must not silence the others
+        val isMuted = Mute.isMuted(context.config, threadId, address.takeUnless { isMms })
         val hasCustomNotifications =
             context.config.customNotifications.contains(threadId.toString())
-        val notificationChannelId =
-            if (hasCustomNotifications) threadId.toString() else NOTIFICATION_CHANNEL_ID
-        if (!hasCustomNotifications) {
+        val notificationChannelId = when {
+            isMuted -> MUTED_CHANNEL_ID
+            hasCustomNotifications -> threadId.toString()
+            else -> NOTIFICATION_CHANNEL_ID
+        }
+        if (isMuted) {
+            createMutedChannel()
+        } else if (!hasCustomNotifications) {
             createChannel(notificationChannelId, context.getString(R.string.channel_received_sms))
         }
 
@@ -143,14 +151,19 @@ class NotificationHelper(private val context: Context) {
             }
 
             color = context.getProperPrimaryColor()
-            setSmallIcon(R.drawable.ic_messenger)
+            setSmallIcon(R.drawable.ic_notification)
             setContentIntent(contentPendingIntent)
             priority = NotificationCompat.PRIORITY_MAX
             setDefaults(Notification.DEFAULT_LIGHTS)
             setCategory(Notification.CATEGORY_MESSAGE)
             setAutoCancel(true)
             setOnlyAlertOnce(alertOnlyOnce)
-            setSound(soundUri, AudioManager.STREAM_NOTIFICATION)
+            if (isMuted) {
+                priority = NotificationCompat.PRIORITY_LOW
+                setSilent(true)
+            } else {
+                setSound(soundUri, AudioManager.STREAM_NOTIFICATION)
+            }
         }
 
         if (replyAction != null && context.config.lockScreenVisibilitySetting == LOCK_SCREEN_SENDER_MESSAGE) {
@@ -216,7 +229,7 @@ class NotificationHelper(private val context: Context) {
             .setContentTitle(context.getString(R.string.message_not_sent_short))
             .setContentText(summaryText)
             .setColor(context.getProperPrimaryColor())
-            .setSmallIcon(R.drawable.ic_messenger)
+            .setSmallIcon(R.drawable.ic_notification)
             .setLargeIcon(largeIcon)
             .setStyle(NotificationCompat.BigTextStyle().bigText(summaryText))
             .setContentIntent(contentPendingIntent)
@@ -227,6 +240,12 @@ class NotificationHelper(private val context: Context) {
             .setChannelId(notificationChannelId)
 
         notificationManager.notify(notificationId, builder.build())
+    }
+
+    /** Low importance: listed with the other notifications, but no sound, vibration or pop-up. */
+    private fun createMutedChannel() {
+        val name = context.getString(R.string.channel_muted)
+        notificationManager.createNotificationChannel(NotificationChannel(MUTED_CHANNEL_ID, name, IMPORTANCE_LOW))
     }
 
     private fun createChannel(id: String, name: String) {

@@ -14,7 +14,6 @@ import com.qtalk.recyclerviewfastscroller.RecyclerViewFastScroller
 import org.fossify.commons.adapters.MyRecyclerViewListAdapter
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beVisibleIf
-import org.fossify.commons.extensions.formatDateOrTime
 import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getTextSize
 import org.fossify.commons.extensions.setupViewBackground
@@ -22,6 +21,8 @@ import org.fossify.commons.helpers.FontHelper
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
+import org.fossify.messages.helpers.Mute
+import org.fossify.messages.helpers.LocalizedDate
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
@@ -44,8 +45,11 @@ abstract class BaseConversationsAdapter(
     RecyclerViewFastScroller.OnPopupTextUpdate {
     private var fontSize = activity.getTextSize()
     private var drafts = HashMap<Long, String>()
+    private var mutedKeys = activity.config.mutedKeys
 
     private var recyclerViewState: Parcelable? = null
+    private var scrollToTopUntil = 0L
+    private var pendingScrollToTop = false
 
     init {
         setupDragListener(true)
@@ -73,7 +77,32 @@ abstract class BaseConversationsAdapter(
         commitCallback: (() -> Unit)? = null,
     ) {
         saveRecyclerViewState()
-        submitList(newConversations.toList(), commitCallback)
+        val oldTop = currentList.firstOrNull()?.threadId
+        val newTop = newConversations.firstOrNull()?.threadId
+        if (System.currentTimeMillis() < scrollToTopUntil && newTop != null && newTop != oldTop) {
+            scrollToTopUntil = 0L
+            pendingScrollToTop = true
+        }
+        // while a jump is pending never restore the old (scrolled-down) position
+        if (pendingScrollToTop) recyclerViewState = null
+        submitList(newConversations.toList()) {
+            // AsyncListDiffer drops the callback of a list that was replaced by a newer submit, so the jump stays
+            // pending until a callback that really runs performs it
+            if (pendingScrollToTop) {
+                pendingScrollToTop = false
+                recyclerView.scrollToPosition(0)
+            }
+            commitCallback?.invoke()
+        }
+    }
+
+    /**
+     * Called when the user comes back from a conversation: if the refresh that follows moves another conversation to
+     * the top (the one just replied to), show it instead of keeping the old scroll position, where it would be
+     * hidden above the viewport. Limited to a short window so new messages never yank a list the user is reading.
+     */
+    fun scrollToTopIfTopChangesSoon(windowMs: Long = 8000L) {
+        scrollToTopUntil = System.currentTimeMillis() + windowMs
     }
 
     @SuppressLint("NotifyDataSetChanged")
@@ -89,6 +118,21 @@ abstract class BaseConversationsAdapter(
             }
         }
     }
+
+    /** Redraws the rows if conversations were muted or unmuted, here or on another screen. */
+    @SuppressLint("NotifyDataSetChanged")
+    fun updateMutedMarks() {
+        val current = activity.config.mutedKeys
+        if (current != mutedKeys) {
+            mutedKeys = current
+            notifyDataSetChanged()
+        }
+    }
+
+    protected fun isMuted(conversation: Conversation) = Mute.isMuted(
+        activity.config, conversation.threadId,
+        conversation.phoneNumber.takeUnless { conversation.isGroupConversation }
+    )
 
     override fun getSelectableItemCount() = itemCount
 
@@ -151,6 +195,8 @@ abstract class BaseConversationsAdapter(
                 activity.config.pinnedConversations.contains(conversation.threadId.toString())
             )
             pinIndicator.applyColorFilter(textColor)
+            mutedIndicator.beVisibleIf(isMuted(conversation))
+            mutedIndicator.applyColorFilter(textColor)
 
             conversationFrame.isSelected = selectedKeys.contains(conversation.hashCode())
 
@@ -165,8 +211,9 @@ abstract class BaseConversationsAdapter(
             }
 
             conversationDate.apply {
-                text = (conversation.date * 1000L).formatDateOrTime(
+                text = LocalizedDate.dateOrTime(
                     context = context,
+                    millis = conversation.date * 1000L,
                     hideTimeOnOtherDays = true,
                     showCurrentYear = false
                 )

@@ -21,11 +21,9 @@ import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beGoneIf
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
-import org.fossify.commons.extensions.checkAppSideloading
 import org.fossify.commons.extensions.checkWhatsNew
 import org.fossify.commons.extensions.convertToBitmap
 import org.fossify.commons.extensions.fadeIn
-import org.fossify.commons.extensions.formatDateOrTime
 import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.getProperPrimaryColor
@@ -36,9 +34,6 @@ import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.underlineText
 import org.fossify.commons.extensions.updateTextColors
 import org.fossify.commons.extensions.viewBinding
-import org.fossify.commons.helpers.LICENSE_EVENT_BUS
-import org.fossify.commons.helpers.LICENSE_INDICATOR_FAST_SCROLL
-import org.fossify.commons.helpers.LICENSE_SMS_MMS
 import org.fossify.commons.helpers.LOWER_ALPHA
 import org.fossify.commons.helpers.MyContactsContentProvider
 import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
@@ -47,13 +42,16 @@ import org.fossify.commons.helpers.PERMISSION_SEND_SMS
 import org.fossify.commons.helpers.SHORT_ANIMATION_DURATION
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.helpers.isQPlus
-import org.fossify.commons.models.FAQItem
 import org.fossify.commons.models.Release
+import org.fossify.messages.helpers.LocalizedDate
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
+import org.fossify.messages.adapters.BaseConversationsAdapter
 import org.fossify.messages.adapters.ConversationsAdapter
 import org.fossify.messages.adapters.SearchResultsAdapter
 import org.fossify.messages.databinding.ActivityMainBinding
+import org.fossify.messages.extensions.adVerdictsDB
+import org.fossify.messages.extensions.checkAndDeleteOldAdMessages
 import org.fossify.messages.extensions.checkAndDeleteOldRecycleBinMessages
 import org.fossify.messages.extensions.clearAllMessagesIfNeeded
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
@@ -80,6 +78,7 @@ class MainActivity : SimpleActivity() {
     private val MAKE_DEFAULT_APP_REQUEST = 1
 
     private var storedTextColor = 0
+    private var hasGarbage = false
     private var storedFontSize = 0
     private var lastSearchedText = ""
     private var bus: EventBus? = null
@@ -97,13 +96,12 @@ class MainActivity : SimpleActivity() {
         setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.conversationsList))
 
         checkAndDeleteOldRecycleBinMessages()
+        checkAndDeleteOldAdMessages { runOnUiThread { updateGarbageMenuCount() } }
         clearAllMessagesIfNeeded {
             loadMessages()
         }
 
-        if (checkAppSideloading()) {
-            return
-        }
+        // commons' signing-certificate check is deliberately not called: it only accepts Fossify's own key.
     }
 
     override fun onResume() {
@@ -112,6 +110,7 @@ class MainActivity : SimpleActivity() {
         refreshMenuItems()
 
         getOrCreateConversationsAdapter().apply {
+            scrollToTopIfTopChangesSoon()
             if (storedTextColor != getProperTextColor()) {
                 updateTextColor(getProperTextColor())
             }
@@ -121,6 +120,7 @@ class MainActivity : SimpleActivity() {
             }
 
             updateDrafts()
+            updateMutedMarks()
         }
 
         updateTextColors(binding.mainCoordinator)
@@ -138,6 +138,9 @@ class MainActivity : SimpleActivity() {
     override fun onPause() {
         super.onPause()
         storeStateVariables()
+        // the refresh caused by a reply in a conversation can arrive before this screen is resumed again, so arm the
+        // "show the conversation that moved to the top" rule while we are away (see scrollToTopIfTopChangesSoon)
+        (binding.conversationsList.adapter as? BaseConversationsAdapter)?.scrollToTopIfTopChangesSoon(60_000L)
     }
 
     override fun onDestroy() {
@@ -177,6 +180,7 @@ class MainActivity : SimpleActivity() {
 
         binding.mainMenu.requireToolbar().setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
+                R.id.show_garbage -> launchGarbage()
                 R.id.show_recycle_bin -> launchRecycleBin()
                 R.id.show_archived -> launchArchivedConversations()
                 R.id.settings -> launchSettings()
@@ -189,9 +193,11 @@ class MainActivity : SimpleActivity() {
 
     private fun refreshMenuItems() {
         binding.mainMenu.requireToolbar().menu.apply {
+            findItem(R.id.show_garbage).isVisible = config.adFilterEnabled || hasGarbage
             findItem(R.id.show_recycle_bin).isVisible = config.useRecycleBin
             findItem(R.id.show_archived).isVisible = config.isArchiveAvailable
         }
+        updateGarbageMenuCount()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
@@ -376,6 +382,12 @@ class MainActivity : SimpleActivity() {
                         messagesDB.insertMessages(*currentMessages.toTypedArray())
                     }
                 }
+                // The list above was built while the message cache was still empty. A conversation that holds both a
+                // filtered ad and real messages looked "all filtered" until now, so build the list again.
+                val refreshed = conversationsDB.getNonArchived() as ArrayList<Conversation>
+                runOnUiThread {
+                    setupConversations(refreshed)
+                }
             }
         }
     }
@@ -547,8 +559,9 @@ class MainActivity : SimpleActivity() {
     ) {
         val searchResults = ArrayList<SearchResult>()
         conversations.forEach { conversation ->
-            val date = (conversation.date * 1000L).formatDateOrTime(
+            val date = LocalizedDate.dateOrTime(
                 context = this,
+                millis = conversation.date * 1000L,
                 hideTimeOnOtherDays = true,
                 showCurrentYear = true
             )
@@ -571,8 +584,9 @@ class MainActivity : SimpleActivity() {
                 recipient = TextUtils.join(", ", participantNames)
             }
 
-            val date = (message.date * 1000L).formatDateOrTime(
+            val date = LocalizedDate.dateOrTime(
                 context = this,
+                millis = message.date * 1000L,
                 hideTimeOnOtherDays = true,
                 showCurrentYear = true
             )
@@ -611,6 +625,26 @@ class MainActivity : SimpleActivity() {
         }
     }
 
+    private fun launchGarbage() {
+        hideKeyboard()
+        startActivity(Intent(applicationContext, GarbageActivity::class.java))
+    }
+
+    /** Shows how many blocked ads are waiting, e.g. «تبلیغات مسدودشده (۱۲)». */
+    private fun updateGarbageMenuCount() {
+        ensureBackgroundThread {
+            val count = try { adVerdictsDB.countGarbage() } catch (_: Exception) { 0 }
+            runOnUiThread {
+                hasGarbage = count > 0
+                binding.mainMenu.requireToolbar().menu.findItem(R.id.show_garbage)?.apply {
+                    isVisible = config.adFilterEnabled || hasGarbage
+                }
+                binding.mainMenu.requireToolbar().menu.findItem(R.id.show_garbage)?.title =
+                    if (count > 0) getString(R.string.garbage_menu_title, count) else getString(R.string.garbage_title)
+            }
+        }
+    }
+
     private fun launchRecycleBin() {
         hideKeyboard()
         startActivity(Intent(applicationContext, RecycleBinConversationsActivity::class.java))
@@ -627,49 +661,8 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun launchAbout() {
-        val licenses = LICENSE_EVENT_BUS or LICENSE_SMS_MMS or LICENSE_INDICATOR_FAST_SCROLL
-
-        val faqItems = arrayListOf(
-            FAQItem(
-                title = R.string.faq_2_title,
-                text = R.string.faq_2_text
-            ),
-            FAQItem(
-                title = R.string.faq_3_title,
-                text = R.string.faq_3_text
-            ),
-            FAQItem(
-                title = R.string.faq_4_title,
-                text = R.string.faq_4_text
-            ),
-            FAQItem(
-                title = org.fossify.commons.R.string.faq_9_title_commons,
-                text = org.fossify.commons.R.string.faq_9_text_commons
-            )
-        )
-
-        if (resources.getBoolean(org.fossify.commons.R.bool.is_google_play_build)) {
-            faqItems.add(
-                FAQItem(
-                    title = org.fossify.commons.R.string.faq_2_title_commons,
-                    text = org.fossify.commons.R.string.faq_2_text_commons
-                )
-            )
-            faqItems.add(
-                FAQItem(
-                    title = org.fossify.commons.R.string.faq_6_title_commons,
-                    text = org.fossify.commons.R.string.faq_6_text_commons
-                )
-            )
-        }
-
-        startAboutActivity(
-            appNameId = R.string.app_name,
-            licenseMask = licenses,
-            versionName = BuildConfig.VERSION_NAME,
-            faqItems = faqItems,
-            showFAQBeforeMail = true
-        )
+        hideKeyboard()
+        startActivity(Intent(applicationContext, AboutActivity::class.java))
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

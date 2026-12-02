@@ -3,6 +3,8 @@ package org.fossify.messages.activities
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import org.fossify.commons.activities.ManageBlockedNumbersActivity
 import org.fossify.commons.dialogs.ChangeDateTimeFormatDialog
 import org.fossify.commons.dialogs.ConfirmationDialog
@@ -11,7 +13,6 @@ import org.fossify.commons.dialogs.SecurityDialog
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
-import org.fossify.commons.extensions.formatWithDeprecatedBadge
 import org.fossify.commons.extensions.getBlockedNumbers
 import org.fossify.commons.extensions.getFontSizeText
 import org.fossify.commons.extensions.getProperPrimaryColor
@@ -29,12 +30,17 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.helpers.isQPlus
 import org.fossify.commons.helpers.isTiramisuPlus
 import org.fossify.commons.models.RadioItem
+import org.fossify.messages.dialogs.ExportCorrectionsDialog
+import org.fossify.messages.helpers.AdStrictness
 import org.fossify.messages.R
 import org.fossify.messages.databinding.ActivitySettingsBinding
 import org.fossify.messages.dialogs.ExportMessagesDialog
+import org.fossify.messages.extensions.adFeedbackDB
+import org.fossify.messages.extensions.adVerdictsDB
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.emptyMessagesRecycleBin
 import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.helpers.SEND_DELAY_CHOICES
 import org.fossify.messages.helpers.FILE_SIZE_100_KB
 import org.fossify.messages.helpers.FILE_SIZE_1_MB
 import org.fossify.messages.helpers.FILE_SIZE_200_KB
@@ -45,10 +51,9 @@ import org.fossify.messages.helpers.FILE_SIZE_NONE
 import org.fossify.messages.helpers.LOCK_SCREEN_NOTHING
 import org.fossify.messages.helpers.LOCK_SCREEN_SENDER
 import org.fossify.messages.helpers.LOCK_SCREEN_SENDER_MESSAGE
+import org.fossify.messages.helpers.AdCorrectionsExport
 import org.fossify.messages.helpers.MessagesImporter
 import org.fossify.messages.helpers.refreshConversations
-import java.util.Locale
-import kotlin.system.exitProcess
 
 class SettingsActivity : SimpleActivity() {
     private var blockedNumbersAtPause = -1
@@ -71,6 +76,20 @@ class SettingsActivity : SimpleActivity() {
         }
 
     private var exportMessagesDialog: ExportMessagesDialog? = null
+
+    private var exportIncludesNotAd = false
+    private val saveCorrections =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+            if (uri != null) {
+                ensureBackgroundThread {
+                    val written = AdCorrectionsExport.write(this, uri, exportIncludesNotAd)
+                    runOnUiThread {
+                        if (written >= 0) toast(getString(R.string.ad_export_corrections_done, written))
+                        else toast(R.string.ad_export_corrections_failed)
+                    }
+                }
+            }
+        }
 
     private val saveDocument =
         registerForActivityResult(ActivityResultContracts.CreateDocument(messagesFileType)) { uri ->
@@ -98,7 +117,9 @@ class SettingsActivity : SimpleActivity() {
         setupTopAppBar(binding.settingsAppbar, NavigationIcon.Arrow)
 
         setupCustomizeColors()
+        setupAdFilter()
         setupCustomizeNotifications()
+        setupGuide()
         setupUseEnglish()
         setupLanguage()
         setupManageBlockedNumbers()
@@ -109,6 +130,8 @@ class SettingsActivity : SimpleActivity() {
         setupUseSimpleCharacters()
         setupSendOnEnter()
         setupEnableDeliveryReports()
+        setupSendDelay()
+        setupMmsEnabled()
         setupSendLongMessageAsMMS()
         setupGroupMessageAsMMS()
         setupKeepConversationsArchived()
@@ -129,6 +152,7 @@ class SettingsActivity : SimpleActivity() {
 
         arrayOf(
             binding.settingsColorCustomizationSectionLabel,
+            binding.settingsAdFilterLabel,
             binding.settingsGeneralSettingsLabel,
             binding.settingsOutgoingMessagesLabel,
             binding.settingsNotificationsLabel,
@@ -138,6 +162,12 @@ class SettingsActivity : SimpleActivity() {
             binding.settingsMigratingLabel
         ).forEach {
             it.setTextColor(getProperPrimaryColor())
+        }
+    }
+
+    private fun setupGuide() {
+        binding.settingsSetupGuideHolder.setOnClickListener {
+            startActivity(Intent(this, SetupActivity::class.java).putExtra(SetupActivity.EXTRA_FROM_SETTINGS, true))
         }
     }
 
@@ -162,7 +192,83 @@ class SettingsActivity : SimpleActivity() {
 
     private fun setupCustomizeColors() = binding.apply {
         settingsColorCustomizationHolder.setOnClickListener {
-            startCustomizationActivity()
+            // not startCustomizationActivity(): commons blocks it for forks after 100 launches
+            startActivity(
+                Intent(applicationContext, org.fossify.commons.activities.CustomizationActivity::class.java).apply {
+                    putExtra("app_icon_ids", getAppIconIDs())
+                    putExtra("app_launcher_name", getAppLauncherName())
+                }
+            )
+        }
+    }
+
+    // ---------------------------------------------------------------- «فیلتر تبلیغات»
+
+    private val retentionChoices = listOf(1, 3, 7, 14, 30, 60, 90, 180, 365)
+
+    private fun setupAdFilter() = binding.apply {
+        settingsAdFilterEnabled.isChecked = config.adFilterEnabled
+        settingsAdFilterEnabledHolder.setOnClickListener {
+            settingsAdFilterEnabled.toggle()
+            config.adFilterEnabled = settingsAdFilterEnabled.isChecked
+        }
+
+        settingsAdSensitivityValue.setText(AdStrictness.nearest(config.adFilterThreshold).shortName)
+        settingsAdSensitivityHolder.setOnClickListener {
+            val items = ArrayList(AdStrictness.entries.map { RadioItem(it.ordinal, getString(it.description)) })
+            RadioGroupDialog(this@SettingsActivity, items, AdStrictness.nearest(config.adFilterThreshold).ordinal) {
+                val chosen = AdStrictness.entries[it as Int]
+                config.adFilterThreshold = chosen.threshold
+                settingsAdSensitivityValue.setText(chosen.shortName)
+            }
+        }
+
+        settingsAdRetentionValue.text = getString(R.string.ad_retention_days, config.adRetentionDays)
+        settingsAdRetentionHolder.setOnClickListener {
+            val items = ArrayList(retentionChoices.map { RadioItem(it, getString(R.string.ad_retention_days, it)) })
+            RadioGroupDialog(this@SettingsActivity, items, config.adRetentionDays) {
+                config.adRetentionDays = it as Int
+                settingsAdRetentionValue.text = getString(R.string.ad_retention_days, config.adRetentionDays)
+            }
+        }
+
+        settingsAdBlockedCountHolder.setOnClickListener {
+            startActivity(Intent(this@SettingsActivity, GarbageActivity::class.java))
+        }
+        settingsAdCleanupHolder.setOnClickListener {
+            startActivity(Intent(this@SettingsActivity, CleanupActivity::class.java))
+        }
+        settingsAdTrustedValue.text = getString(R.string.ad_senders_count, config.adTrustedSenders.size)
+        settingsAdTrustedHolder.setOnClickListener {
+            startActivity(Intent(this@SettingsActivity, ManageAdSendersActivity::class.java))
+        }
+        settingsAdBlockedSendersValue.text = getString(R.string.ad_senders_count, config.adBlockedSenders.size)
+        settingsAdBlockedSendersHolder.setOnClickListener {
+            startActivity(
+                Intent(this@SettingsActivity, ManageAdSendersActivity::class.java)
+                    .putExtra(ManageAdSendersActivity.EXTRA_BLOCKED, true)
+            )
+        }
+
+        ensureBackgroundThread {
+            val garbage = try { adVerdictsDB.countGarbage() } catch (_: Exception) { 0 }
+            val corrections = try { adFeedbackDB.count() } catch (_: Exception) { 0 }
+            runOnUiThread {
+                settingsAdBlockedCountValue.text = getString(R.string.ad_blocked_count_value, garbage)
+                settingsAdExportValue.text = if (corrections == 0) getString(R.string.ad_export_corrections_empty)
+                else getString(R.string.ad_export_corrections_count, corrections)
+                settingsAdExportHolder.setOnClickListener {
+                    if (corrections == 0) toast(R.string.ad_export_corrections_empty)
+                    else ExportCorrectionsDialog(
+                        activity = this@SettingsActivity,
+                        onShare = { includeNotAd -> shareCorrections(includeNotAd) },
+                        onSave = { includeNotAd ->
+                            exportIncludesNotAd = includeNotAd
+                            saveCorrections.launch(AdCorrectionsExport.DEFAULT_FILE_NAME)
+                        },
+                    )
+                }
+            }
         }
     }
 
@@ -172,28 +278,35 @@ class SettingsActivity : SimpleActivity() {
         }
     }
 
+    /**
+     * Language picker that works on every Android version (AppCompat backports per-app locales below Android 13 and,
+     * with the manifest's AppLocalesMetadataHolderService, remembers the choice). Replaces commons' "use English" switch.
+     */
     private fun setupUseEnglish() = binding.apply {
-        settingsUseEnglishHolder.beVisibleIf(
-            (config.wasUseEnglishToggled || Locale.getDefault().language != "en")
-                    && !isTiramisuPlus()
-        )
-        settingsUseEnglish.isChecked = config.useEnglish
-        settingsUseEnglishHolder.setOnClickListener {
-            settingsUseEnglish.toggle()
-            config.useEnglish = settingsUseEnglish.isChecked
-            exitProcess(0)
-        }
+        settingsUseEnglishHolder.beGone()
+    }
+
+    private fun currentLanguageTag(): String =
+        AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore(',').substringBefore('-')
+
+    private fun languageLabel(tag: String) = when (tag) {
+        "fa" -> "فارسی"
+        "en" -> "English"
+        else -> getString(R.string.language_phone_default)
     }
 
     private fun setupLanguage() = binding.apply {
-        settingsLanguage.text = Locale.getDefault().displayLanguage
-        if (isTiramisuPlus()) {
-            settingsLanguageHolder.beVisible()
-            settingsLanguageHolder.setOnClickListener {
-                launchChangeAppLanguageIntent()
+        settingsLanguageHolder.beVisible()
+        settingsLanguage.text = languageLabel(currentLanguageTag())
+        settingsLanguageHolder.setOnClickListener {
+            val tags = listOf("", "fa", "en")
+            val items = ArrayList(tags.mapIndexed { i, tag -> RadioItem(i, languageLabel(tag)) })
+            RadioGroupDialog(this@SettingsActivity, items, tags.indexOf(currentLanguageTag()).coerceAtLeast(0)) {
+                val tag = tags[it as Int]
+                AppCompatDelegate.setApplicationLocales(
+                    if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag)
+                )
             }
-        } else {
-            settingsLanguageHolder.beGone()
         }
     }
 
@@ -271,12 +384,54 @@ class SettingsActivity : SimpleActivity() {
         }
     }
 
+    private fun shareCorrections(includeNotAd: Boolean) {
+        ensureBackgroundThread {
+            val intent = AdCorrectionsExport.shareIntent(this, includeNotAd)
+            runOnUiThread {
+                if (intent == null) toast(R.string.ad_export_nothing_to_share) else startActivity(intent)
+            }
+        }
+    }
+
+    private fun setupSendDelay() = binding.apply {
+        settingsSendDelayValue.text = sendDelayLabel(config.sendDelaySeconds)
+        settingsSendDelayHolder.setOnClickListener {
+            val items = ArrayList(SEND_DELAY_CHOICES.map { RadioItem(it, sendDelayLabel(it)) })
+            RadioGroupDialog(this@SettingsActivity, items, config.sendDelaySeconds) {
+                config.sendDelaySeconds = it as Int
+                settingsSendDelayValue.text = sendDelayLabel(config.sendDelaySeconds)
+            }
+        }
+    }
+
+    private fun sendDelayLabel(seconds: Int) = when {
+        seconds <= 0 -> getString(R.string.send_delay_off)
+        seconds < 60 -> resources.getQuantityString(R.plurals.send_delay_seconds, seconds, seconds)
+        else -> resources.getQuantityString(R.plurals.send_delay_minutes, seconds / 60, seconds / 60)
+    }
+
     private fun setupEnableDeliveryReports() = binding.apply {
         settingsEnableDeliveryReports.isChecked = config.enableDeliveryReports
         settingsEnableDeliveryReportsHolder.setOnClickListener {
             settingsEnableDeliveryReports.toggle()
             config.enableDeliveryReports = settingsEnableDeliveryReports.isChecked
         }
+    }
+
+    private fun setupMmsEnabled() = binding.apply {
+        settingsMmsEnabled.isChecked = config.mmsEnabled
+        updateMmsRows()
+        settingsMmsEnabledHolder.setOnClickListener {
+            settingsMmsEnabled.toggle()
+            config.mmsEnabled = settingsMmsEnabled.isChecked
+            updateMmsRows()
+        }
+    }
+
+    /** The detailed MMS options only matter while MMS is on. */
+    private fun updateMmsRows() = binding.apply {
+        listOf(settingsSendLongMessageMmsHolder, settingsSendGroupMessageMmsHolder, settingsMmsFileSizeLimitHolder)
+            .forEach { it.beVisibleIf(config.mmsEnabled) }
     }
 
     private fun setupSendLongMessageAsMMS() = binding.apply {
@@ -351,9 +506,6 @@ class SettingsActivity : SimpleActivity() {
     private fun setupUseRecycleBin() = binding.apply {
         updateRecycleBinButtons()
         settingsUseRecycleBin.isChecked = config.useRecycleBin
-        settingsUseRecycleBin.text = formatWithDeprecatedBadge(
-            labelRes = org.fossify.commons.R.string.move_items_into_recycle_bin
-        )
         settingsUseRecycleBinHolder.setOnClickListener {
             settingsUseRecycleBin.toggle()
             config.useRecycleBin = settingsUseRecycleBin.isChecked

@@ -226,7 +226,7 @@
     <string name="about_based_on">پیاپک نرم‌افزار آزاد است و تحت مجوز عمومی گنو نسخه ۳ (GPL-3.0)، بدون هیچ ضمانتی، عرضه می‌شود: می‌توانید آن را با همین مجوز استفاده کنید، بررسی کنید، تغییر دهید و به اشتراک بگذارید. این برنامه نسخه تغییریافته (۲۰۲۶) Fossify Messages است؛ حق نشر © Fossify و مشارکت‌کنندگان.</string>
     <string name="about_source_original">کد منبع پروژه اصلی (Fossify Messages)</string>
     <string name="about_license_text">خواندن متن مجوز GPL-3.0</string>
-    <string name="about_source_note">کد منبع پیاپک همراه با انتشار عمومی منتشر خواهد شد.</string>
+    <string name="about_source_note">کد منبع پیاپک:\nhttps://github.com/alipakniat/payapak</string>
     <string name="about_libraries_title">کتابخانه‌های متن‌باز</string>
     <string name="about_libraries">Fossify Commons (GPL-3.0)، EventBus، android-smsmms، IndicatorFastScroll (Apache-2.0).</string>
     <string name="about_faq_title">پرسش‌های متداول</string>

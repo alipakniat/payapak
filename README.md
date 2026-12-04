@@ -8,6 +8,8 @@
 - تأخیر در ارسال، زمان‌بندی پیام، بی‌صدا کردن گفت‌وگو، تاریخ شمسی، رابط فارسی و انگلیسی.
 - اندروید ۸ به بالا. رایگان و متن‌باز (GPL-3.0).
 
+**[دریافت برنامه (APK) · Download the app](https://github.com/alipakniat/payapak/releases/latest)**
+
 ## PayaPak (English)
 An Android SMS app that quietly moves adverts from unknown senders into a «Blocked ads» folder. Detection runs on the
 phone only; the app has no internet permission. Contacts, people you have written to, trusted senders, one-time codes

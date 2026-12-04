@@ -1,4 +1,0 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512">
-    <!-- PayaPak: shield with a speech-bubble cut-out (even-odd) -->
-    <path android:fillColor="#ffffff" android:fillType="evenOdd" android:pathData="M256 124L356 158V258C356 320 312 364 256 388C200 364 156 320 156 258V158Z M208 204h96a8 8 0 0 1 8 8v56a8 8 0 0 1-8 8h-50l-30 24v-24h-16a8 8 0 0 1-8-8v-56a8 8 0 0 1 8-8z"/>
-</vector>

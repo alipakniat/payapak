@@ -244,7 +244,7 @@
     <string name="about_based_on">PayaPak is free software under the GNU General Public License v3.0, without any warranty: you may use, study, change and share it under the same license. It is a modified version (2026) of Fossify Messages, © Fossify and contributors.</string>
     <string name="about_source_original">Source code of the original project (Fossify Messages)</string>
     <string name="about_license_text">Read the GPL-3.0 license</string>
-    <string name="about_source_note">The source code of PayaPak will be published together with the public release.</string>
+    <string name="about_source_note">Source code of PayaPak:\nhttps://github.com/alipakniat/payapak</string>
     <string name="about_libraries_title">Open-source libraries</string>
     <string name="about_libraries">Fossify Commons (GPL-3.0), EventBus, android-smsmms, IndicatorFastScroll (Apache-2.0).</string>
     <string name="about_faq_title">Frequently asked questions</string>

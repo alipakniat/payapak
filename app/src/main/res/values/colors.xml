@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
+    <!-- PayaPak blue (the logo's), instead of the commons library's green -->
+    <color name="color_primary">#0668E3</color>
+    <color name="color_primary_dark">#69B8F7</color>
 </resources>

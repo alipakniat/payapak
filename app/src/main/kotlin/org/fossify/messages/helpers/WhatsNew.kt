@@ -15,6 +15,7 @@ object WhatsNew {
         34 to R.array.whats_new_34,
         35 to R.array.whats_new_35,
         100 to R.array.whats_new_100,
+        101 to R.array.whats_new_101,
     )
 
     /**

@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.1] - 2026-12
+### Changed
+- Android's automatic backup is off, so the app's data is not copied to the cloud.
+- New logo and blue theme.
+
 ## [1.0.0] - 2026-12
 First public release of PayaPak, based on Fossify Messages 1.10.2.
 ### Added

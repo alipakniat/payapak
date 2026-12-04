@@ -403,4 +403,7 @@
         <item>Share your corrections to help the filter learn: Settings, Export corrections, Share.</item>
         <item>Persian and English only. The call button now opens your phone app with the number filled in.</item>
     </string-array>
+    <string-array name="whats_new_101">
+        <item>Android\'s automatic backup is now off for PayaPak, so its data is no longer copied to your Google account.</item>
+    </string-array>
 </resources>

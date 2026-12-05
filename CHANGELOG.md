@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.2] - 2026-12
+### Fixed
+- Message notifications showed the old logo.
+
 ## [1.0.1] - 2026-12
 ### Changed
 - Android's automatic backup is off, so the app's data is not copied to the cloud.

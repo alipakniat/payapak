@@ -388,4 +388,7 @@
     <string-array name="whats_new_101">
         <item>پشتیبان‌گیری خودکار اندروید برای پیاپک خاموش شد؛ داده‌های برنامه دیگر در حساب گوگل شما کپی نمی‌شود.</item>
     </string-array>
+    <string-array name="whats_new_102">
+        <item>اعلان پیام‌ها اکنون لوگوی تازه را نشان می‌دهد.</item>
+    </string-array>
 </resources>

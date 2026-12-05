@@ -406,4 +406,7 @@
     <string-array name="whats_new_101">
         <item>Android\'s automatic backup is now off for PayaPak, so its data is no longer copied to your Google account.</item>
     </string-array>
+    <string-array name="whats_new_102">
+        <item>Message notifications now show the new logo.</item>
+    </string-array>
 </resources>
